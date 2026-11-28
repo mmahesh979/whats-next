@@ -8,9 +8,9 @@
 
 ## 1. Scope
 
-**In v0.1.0:** tasks, lists (task lists and shopping lists), notes, circles (read-only membership), reminders/notifications, email sign-in.
+**In v0.1.0:** tasks, lists (task lists and shopping lists), notes, circles (read-only membership), reminders/notifications, email + passcode sign-in.
 
-**Out (deliberately):** events/calendar, search, settings beyond notifications, invites and circle management, phone sign-in, OTP, dark mode, offline sync (v2), morning brief.
+**Out (deliberately):** events/calendar, search, settings beyond notifications, invites and circle management, phone sign-in, OTP, dark mode, morning brief. (Offline sync moved **in**, 2026-11-28: the app is offline-first, see `decisions.md`.)
 
 **Deferred, decide after using the MVP:** the swipe/time model for repeating tasks; when failed or offline edits revert or retry (owned by the app engine and server, not the UI).
 
@@ -35,7 +35,7 @@
 
 ## 3. Screens and flows
 
-**Opening:** splash (logo, squares swapping, on Rule #DDE2E8) → sign-in if logged out (email only, checked against the user table; errors: invalid email, "This email isn't set up · check with your admin", can't connect → "Try again") → Today. Logged-in users go splash → Today. Log out is in the side menu.
+**Opening:** splash (logo, squares swapping, on Rule #DDE2E8) → sign-in if logged out (email + passcode, checked against the user table; errors: invalid email, wrong passcode, too many attempts (wait and retry), "This email isn't set up · check with your admin", can't connect → "Try again") → Today. Logged-in users go splash → Today. Log out is in the side menu.
 
 **Today**
 - Date line (tap: week strip; "Open month →": month calendar). Counts: Today / This week / Month — your tasks, done/total; tapping switches the range.
@@ -68,7 +68,7 @@
 ## 5. Feedback states
 
 - **Toast** (bottom): Undo for destructive actions (5 s): delete task/note/list, clear completed, clear deadline/repeat, remove completed. "Couldn't save" with Retry.
-- **Offline strip** under the status bar: "YOU'RE OFFLINE · CHANGES WON'T SAVE". The UI does not block or revert edits itself.
+- **Offline strip** under the status bar. Edits are kept on the phone and sync when back online, so the prototype's "CHANGES WON'T SAVE" wording must change (e.g. "YOU'RE OFFLINE · CHANGES WILL SYNC LATER"). *Mismatch with prototype, flagged 2026-11-28.*
 - **Empty states:** Today, Tasks ("No tasks yet." + Add a task), empty list, Notes.
 
 ## 6. Design system ("Ledger")
@@ -86,4 +86,4 @@
 - The prototype's logic (filters, counts, scheduling) is illustrative; rebuild it properly against the data model above.
 - Tappable elements in the prototype are spans with `role="button"`; use real buttons in the app.
 - Sample data (Sharma family, Flatmates) is demo only. The "Bank & Wi-Fi" note contains placeholder values.
-- Security note from review: email-only sign-in lets anyone who knows a family email open the app. Accepted for the internal release; revisit before anyone outside the household can reach it.
+- Sign-in: email + an admin-set passcode, rate limited with exponential backoff (`decisions.md`). The prototype's sign-in screen has email only: add a passcode field. *Mismatch with prototype, flagged 2026-11-28.*

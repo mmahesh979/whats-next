@@ -18,15 +18,16 @@ Busy, with little time. Wants the project built almost entirely by Claude, at a 
 ## Layout
 
 - `app/`: Android app (Kotlin, Jetpack Compose).
-- `server/`: Ktor backend, runs as a systemd service on this machine.
-- `shared/`: Kotlin models and business rules (scheduling, repeats, sharing) used by both. Rules live here once, never duplicated.
+- `shared/`: the app's pure-Kotlin business rules (scheduling, repeats, sharing), no Android or `java.*` APIs. Rules live here once, never duplicated in the app.
+- `server/`: Django + DRF backend (gunicorn), runs as a systemd service on this machine. It enforces permissions and validates data; it doesn't re-implement the scheduling rules.
+- The API contract is the OpenAPI schema the server generates; the app's client is generated from it.
 
 ## Definition of done
 
 A change is done only when:
 1. It builds, and lint and all tests pass.
 2. Business rules in `shared/` have unit tests, including edge cases (period boundaries, time zones, repeats).
-3. Server endpoints have tests against a real Postgres, including permission checks (someone outside a circle can't see or change its data).
+3. Server endpoints have tests against a real Postgres (the `whats_test` database, never `whats_next`), including permission checks (someone outside a circle can't see or change its data).
 4. UI changes are checked against the prototype with screenshots.
 5. Docs are updated if a decision or behaviour changed.
 

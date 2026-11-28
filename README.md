@@ -1,6 +1,6 @@
 # What's Next
 
-A family task, list and notes app. Native Android (Kotlin + Compose) with a Ktor + Postgres backend on a home server.
+A family task, list and notes app. Native Android (Kotlin + Compose) with a Django + Postgres backend on a home server.
 
 - Decisions: `docs/decisions.md`
 - Plan: `docs/plan.md`

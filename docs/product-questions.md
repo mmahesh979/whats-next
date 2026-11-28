@@ -3,7 +3,7 @@
 Gaps found reviewing the prototype against the handoff. Settle each at the start of the phase that needs it; record the answer here and update the handoff.
 
 ## Phase 2 · Sign-in and circles
-- Sign-in hardening, now that the API is public (email-only lets anyone who knows a family email in).
+- ~~Sign-in hardening~~ Settled 2026-11-28: email + admin-set passcode, rate limited with backoff (`decisions.md`).
 - What happens when someone is removed from a circle (their tasks, assignments)?
 - Which circle owns the built-in "Shopping list" for a user in two circles, or none?
 
@@ -20,7 +20,7 @@ Gaps found reviewing the prototype against the handoff. Settle each at the start
 - Android: the left-edge swipe for the side menu conflicts with the system Back gesture. Add a visible menu button.
 
 ## Phase 4 · Live updates
-- Undo vs sync: hold destructive writes for the 5 s undo window?
+- ~~Undo vs sync~~ Settled 2026-11-28 by offline-first: destructive writes wait in the outbox for the 5 s undo window.
 - Two people editing the same note: last write wins, or lock while editing?
 
 ## Phase 5 · Notifications
