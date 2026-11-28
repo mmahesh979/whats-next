@@ -12,7 +12,7 @@
 
 **Out (deliberately):** events/calendar, search, settings beyond notifications, invites and circle management, phone sign-in, OTP, dark mode, morning brief. (Offline sync moved **in**, 2026-11-28: the app is offline-first, see `decisions.md`.)
 
-**Deferred, decide after using the MVP:** the swipe/time model for repeating tasks; when failed or offline edits revert or retry (owned by the app engine and server, not the UI).
+**Deferred, decide after using the MVP:** the swipe/time model for repeating tasks. (Retry/revert of edits moved to the Phase 3 product questions: with offline-first, offline edits never revert; only server rejections can.)
 
 ## 2. Data model
 
@@ -31,7 +31,7 @@
 - **Assigning is the only per-task choice** ("For"): only you = personal; you + others = **shared**; others only = **assigned**. Only members of the list's circle can be picked. A task always has at least one person.
 - Notes password: one password per user locks every locked note; unlocked notes stay open for the session; it cannot be recovered.
 
-**Make records sync-ready now** (offline sync is v2): client-generated ids, `updated_at` + version on every record, soft-delete (tombstones).
+**Records support offline-first sync:** client-generated ids, `updated_at` + version on every record, soft-delete (tombstones).
 
 ## 3. Screens and flows
 

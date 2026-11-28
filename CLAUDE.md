@@ -18,8 +18,8 @@ Busy, with little time. Wants the project built almost entirely by Claude, at a 
 ## Layout
 
 - `app/`: Android app (Kotlin, Jetpack Compose).
-- `shared/`: the app's pure-Kotlin business rules (scheduling, repeats, sharing), no Android or `java.*` APIs. Rules live here once, never duplicated in the app.
-- `server/`: Django + DRF backend (gunicorn), runs as a systemd service on this machine. It enforces permissions and validates data; it doesn't re-implement the scheduling rules.
+- `shared/`: the app's pure-Kotlin business rules (scheduling, repeats, sharing helpers for the UI), no Android or `java.*` APIs. Rules live here once, never duplicated in the app.
+- `server/`: Django + DRF backend (gunicorn), runs as a systemd service on this machine. It owns access and permissions (its tests are the source of truth) and validates data; it doesn't re-implement the scheduling rules.
 - The API contract is the OpenAPI schema the server generates; the app's client is generated from it.
 
 ## Definition of done

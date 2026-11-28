@@ -4,6 +4,8 @@ Gaps found reviewing the prototype against the handoff. Settle each at the start
 
 ## Phase 2 · Sign-in and circles
 - ~~Sign-in hardening~~ Settled 2026-11-28: email + admin-set passcode, rate limited with backoff (`decisions.md`).
+- Per-email backoff lets anyone who knows a family email lock that person out for a while. Acceptable, or back off per IP only?
+- "This email isn't set up" tells anyone on the public URL which emails exist. Switch to one message, "Email or passcode is wrong"? (Changes the prototype's sign-in errors.)
 - What happens when someone is removed from a circle (their tasks, assignments)?
 - Which circle owns the built-in "Shopping list" for a user in two circles, or none?
 
@@ -16,6 +18,8 @@ Gaps found reviewing the prototype against the handoff. Settle each at the start
 - Expired buckets vanish: an undone "This week" or "This month" task disappears once the period ends. Rollover rule?
 - Week/Month views: daily tasks don't count; a monthly task on a date inside the week doesn't show in Week; ticking a weekly task in Week view ticks the "next unticked" day. Intended?
 - Swipe right on an exact-date task replaces the date with a bucket, and Month wraps back to Today. Intended?
+- Server rejections under offline-first: when the server refuses a synced edit (e.g. you were removed from the circle), revert it on the phone and say so? What does the "Couldn't save" + Retry toast mean now that local saves can't fail?
+- Conflicts on tasks and lists: two people edit the same task offline. Last write wins per field, or per record?
 - Time zones: "today", completion dates and the summary use device local time.
 - Android: the left-edge swipe for the side menu conflicts with the system Back gesture. Add a visible menu button.
 

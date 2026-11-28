@@ -11,7 +11,7 @@ Each phase ends with something working on the owner's phone. Product questions a
 | 4 | Live updates | Instant sync between phones via a silent FCM "sync now" nudge. Pull to sync, offline strip, Undo/Retry toasts. | An item added on one phone appears on another within seconds. |
 | 5 | Notifications | Time reminders scheduled on the phone, with Done/Snooze. "Assigned to me" via FCM. End-of-day summary, notification settings. | Reminders fire on time even when the phone is idle. |
 | 6 | Notes | Markdown editor + floating toolbar, pin, lock. | Notes are in daily use. |
-| 7 | Release v0.1.0 | Signed build, distribution, backup schedule, monitoring, family onboarding. | The family is on v0.1.0. |
+| 7 | Release v0.1.0 | Signed build, distribution, monitoring, family onboarding. Check that the owner's backup policy covers `whats_next`. | The family is on v0.1.0. |
 
 Flexible: Notes can move earlier; phases 4 and 5 can swap.
 
