@@ -1,0 +1,31 @@
+# Local notes, never committed
+/setup/
+/CLAUDE.md
+/.claude/
+
+# Build output
+.gradle/
+build/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+/server/staticfiles/
+
+# Local config and secrets
+local.properties
+.env
+.env.*
+secrets/
+*.keystore
+*.jks
+google-services.json
