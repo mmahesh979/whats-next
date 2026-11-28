@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<div style="flex:none">
+<div style="height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 14px var(--sans)"><span>{{ time }}</span><span style="font:400 11px var(--mono)">●●● ▮</span></div>
+<sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><div class="lbl" style="padding:5px 22px;background:var(--ink2);color:var(--sheet)">YOU'RE OFFLINE · CHANGES WON'T SAVE</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":375,"height":66},"time":{"editor":"text","default":"9:41"},"offline":{"editor":"boolean","default":false}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { time: this.props.time ?? '9:41', offline: !!this.props.offline };
+  }
+}
+</script>
+</body>
+</html>

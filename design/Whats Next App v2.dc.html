@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's Next app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;gap:48px;justify-content:center;align-items:flex-start;padding:48px 24px;box-sizing:border-box">
+
+<div style="max-width:300px;display:flex;flex-direction:column;gap:16px;padding-top:20px">
+<div style="font:600 10px var(--mono);letter-spacing:.08em;color:var(--ink3)">PROTOTYPE CONTROLS</div>
+<sc-for list="{{ controls }}" as="c" hint-placeholder-count="8"><div style="display:flex;flex-direction:column;gap:3px"><span onClick="{{ c.onClick }}" class="cap" style="align-self:flex-start;border-bottom:1px solid var(--ink);cursor:pointer" role="button" tabIndex="0">{{ c.label }}</span><span style="font:400 12px/1.5 var(--ui);color:var(--ink2)">{{ c.note }}</span></div></sc-for>
+</div>
+
+<div ref="{{ screenRef }}" onPointerDown="{{ onScreenDown }}" style="width:375px;height:780px;flex:none;background:var(--paper);border:1px solid var(--line);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(17,20,24,.12);position:relative;user-select:none;-webkit-user-select:none;touch-action:pan-y">
+<dc-import name="StatusBar" offline="{{ offline }}" hint-size="100%,44px"></dc-import>
+
+<sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
+<div style="padding:8px 22px 10px;flex:none">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<span onClick="{{ toggleWeek }}" class="cap" style="cursor:pointer;padding:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0" role="button" tabIndex="0">{{ dateLabel }} {{ caret }}</span>
+<dc-import name="Dropdown" label="GROUPED BY" value="{{ scope }}" opts="{{ scopeOpts }}" on-change="{{ onScope }}" hint-size="150px,24px"></dc-import>
+</div>
+<sc-if value="{{ notToday }}" hint-placeholder-val="{{ false }}"><div style="padding:2px 0 4px"><span onClick="{{ goToday }}" style="font:400 10px var(--mono);color:var(--ink2);border-bottom:1px solid var(--ink3);cursor:pointer" role="button" tabIndex="0">BACK TO TODAY</span></div></sc-if>
+<sc-if value="{{ weekOpen }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top:8px">
+<div style="display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);text-align:center">
+<sc-for list="{{ weekDays }}" as="w" hint-placeholder-count="7"><div onClick="{{ w.onClick }}" style="padding:8px 0;cursor:pointer;background:{{ w.bg }};color:{{ w.color }}" role="button" tabIndex="0"><div style="font:400 9px var(--mono);opacity:.7">{{ w.dow }}</div><div style="font:400 16px var(--mono)">{{ w.num }}</div><div style="height:4px;display:flex;justify-content:center;margin-top:2px"><span style="width:3px;height:3px;border-radius:50%;background:{{ w.dot }}"></span></div></div></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0 0;font:400 10px var(--mono);color:var(--ink2)"><span>{{ weekLabel }}</span><span onClick="{{ openMonth }}" style="color:var(--ink);cursor:pointer;padding:4px 0" role="button" tabIndex="0">OPEN MONTH →</span></div>
+</div>
+</sc-if>
+</div>
+<div data-list="1" data-pull="1" class="scroll">
+<sc-if value="{{ pull.show }}" hint-placeholder-val="{{ false }}"><dc-import name="PullSync" pull="{{ pull }}" hint-size="100%,0px"></dc-import></sc-if>
+<div style="display:flex;margin:0 -8px;border-top:1px solid var(--ink)">
+<sc-for list="{{ kpis }}" as="k" hint-placeholder-count="3"><div onClick="{{ k.onClick }}" style="flex:1;padding:9px 12px;cursor:pointer;border-left:{{ k.bl }};box-shadow:{{ k.sh }}" role="button" tabIndex="0"><div style="font:400 20px var(--mono);color:{{ k.color }}">{{ k.done }}<span style="color:var(--ink3)">/{{ k.total }}</span></div><div style="font:400 10px var(--mono);color:{{ k.labelColor }}">{{ k.label }}</div></div></sc-for>
+</div>
+<sc-for list="{{ sections }}" as="sec" hint-placeholder-count="1">
+<sc-if value="{{ sec.hasHead }}" hint-placeholder-val="{{ false }}"><div class="row" style="gap:8px;margin-top:{{ sec.mt }};padding-bottom:8px"><span class="lbl" style="letter-spacing:.08em;color:var(--ink2)">{{ sec.title }}</span><sc-if value="{{ sec.hasMono }}" hint-placeholder-val="{{ false }}"><span class="cchip">{{ sec.mono }}</span></sc-if></div></sc-if>
+<sc-for list="{{ sec.groups }}" as="g" hint-placeholder-count="3">
+<div data-owner="{{ g.owner }}" style="margin-top:{{ g.mt }};padding:0 8px 2px;margin-left:-8px;margin-right:-8px;background:{{ g.dropBg }};outline:{{ g.dropOutline }};transition:background .15s">
+<sc-if value="{{ g.hasHead }}" hint-placeholder-val="{{ true }}"><div onClick="{{ g.onToggle }}" style="display:flex;align-items:baseline;gap:10px;padding:5px 12px 4px;margin:0 -8px;border-top:1px solid var(--ink);background:var(--wash);cursor:pointer" role="button" tabIndex="0">
+<span style="font:500 20px/24px var(--serif);letter-spacing:-.01em">{{ g.name }}</span>
+<span data-av="{{ g.ini }}" style="font:500 10px var(--mono);color:var(--av, var(--ink3));flex:1">{{ g.ini }}</span>
+<span style="font:500 11px var(--mono)">{{ g.leftLabel }}</span>
+<span style="font:400 11px var(--mono);width:12px;text-align:center">{{ g.chev }}</span>
+</div></sc-if>
+<sc-if value="{{ g.open }}" hint-placeholder-val="{{ true }}">
+<div>
+<sc-for list="{{ g.cards }}" as="c" hint-placeholder-count="2"><dc-import name="TaskCard" c="{{ c }}" hint-size="100%,62px"></dc-import></sc-for>
+<sc-if value="{{ g.meEmpty }}" hint-placeholder-val="{{ false }}"><div class="empty ruled" style="padding:36px 0 30px"><dc-import name="Mark" size="34" tone="grey" hint-size="34px,34px"></dc-import><b>Nothing on {{ g.periodWord }}.</b><span class="lbl" style="font-size:11px;letter-spacing:.04em">SWIPE A TASK RIGHT TO BRING IT HERE</span></div></sc-if>
+<sc-if value="{{ g.allDone }}" hint-placeholder-val="{{ false }}"><div style="padding:18px 0 6px;font:500 20px/26px var(--serif);color:var(--ink2)">All done for {{ g.periodWord }}.</div></sc-if>
+<sc-if value="{{ g.empty }}" hint-placeholder-val="{{ false }}"><div class="ruled" style="padding:14px 0;font:400 11px var(--mono);color:var(--ink3)">{{ g.emptyText }}</div></sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isTasks }}" hint-placeholder-val="{{ false }}">
+<div class="bar" style="border-bottom:1px solid var(--ink)"><span class="cap" style="padding:6px 0">ALL TASKS</span><dc-import name="Dropdown" label="SHOW" value="{{ taskShow }}" opts="{{ taskShowOpts }}" on-change="{{ onTaskShow }}" hint-size="110px,24px"></dc-import></div>
+<div data-pull="1" class="scroll" style="padding-bottom:24px">
+<sc-if value="{{ pull.show }}" hint-placeholder-val="{{ false }}"><dc-import name="PullSync" pull="{{ pull }}" hint-size="100%,0px"></dc-import></sc-if>
+<sc-for list="{{ taskBlocks }}" as="b" hint-placeholder-count="3">
+
+<div style="margin-top:{{ b.mt }}">
+<div class="ruled" style="display:flex;align-items:center;gap:8px;padding:8px 0 6px"><span style="width:8px;height:8px;background:{{ b.chip }};flex:none"></span><span style="font:500 10px var(--mono);letter-spacing:.08em;color:{{ b.nameColor }}">{{ b.name }}</span><sc-if value="{{ b.hasMono }}" hint-placeholder-val="{{ false }}"><span class="cchip">{{ b.mono }}</span></sc-if><span style="flex:1"></span><span class="lbl" style="letter-spacing:0">{{ b.count }}</span></div>
+<sc-for list="{{ b.cards }}" as="c" hint-placeholder-count="2"><dc-import name="TaskCard" c="{{ c }}" hint-size="100%,62px"></dc-import></sc-for>
+</div>
+</sc-for>
+<sc-if value="{{ canClear }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:center;padding:28px 0 8px"><span onClick="{{ clearCompleted }}" class="btn" style="background:transparent;color:var(--red);border:1px solid var(--red)" role="button" tabIndex="0">Clear all completed · {{ compCount }}</span></div></sc-if>
+<sc-if value="{{ tasksEmpty }}" hint-placeholder-val="{{ false }}"><div class="empty" style="padding:56px 0 30px"><dc-import name="Mark" size="34" tone="grey" hint-size="34px,34px"></dc-import><b>No tasks yet.</b><span onClick="{{ addFirstTask }}" class="btn" style="margin-top:6px;font-size:14px;padding:10px 16px" role="button" tabIndex="0">Add a task<i>→</i></span></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLists }}" hint-placeholder-val="{{ false }}">
+<div class="bar"><span class="cap" style="padding:6px 0">{{ listCount }} LISTS</span><span onClick="{{ openNew }}" class="tag" role="button" tabIndex="0">+ NEW LIST</span></div>
+<div data-pull="1" class="scroll">
+<sc-if value="{{ pull.show }}" hint-placeholder-val="{{ false }}"><dc-import name="PullSync" pull="{{ pull }}" hint-size="100%,0px"></dc-import></sc-if>
+<sc-for list="{{ listSections }}" as="ls" hint-placeholder-count="2">
+<div style="margin-top:{{ ls.mt }}">
+<div class="row" style="gap:8px;padding-bottom:8px;border-bottom:1px solid var(--ink)"><span class="lbl" style="letter-spacing:.08em">{{ ls.title }}</span><sc-if value="{{ ls.hasMono }}" hint-placeholder-val="{{ false }}"><span class="cchip">{{ ls.mono }}</span></sc-if><span style="flex:1"></span><div style="display:flex"><sc-for list="{{ ls.people }}" as="p" hint-placeholder-count="0"><dc-import name="Avatar" ini="{{ p }}" size="20" overlap="{{ true }}" hint-size="20px,20px"></dc-import></sc-for></div></div>
+<sc-for list="{{ ls.lists }}" as="l" hint-placeholder-count="3">
+<div onClick="{{ l.onClick }}" class="ruled" style="display:flex;align-items:center;gap:14px;padding:14px 0;cursor:pointer" role="button" tabIndex="0">
+<span style="width:10px;height:10px;background:{{ l.chip }};flex:none"></span>
+<div style="flex:1;min-width:0"><div style="font:500 18px var(--serif)">{{ l.name }}</div><div class="meta" style="margin-top:2px">{{ l.sub }}</div></div>
+<span style="font:400 13px var(--mono);color:var(--ink3)">›</span>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isNotes }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ hasNotes }}" hint-placeholder-val="{{ true }}"><div class="bar" style="border-bottom:1px solid var(--ink)"><span class="cap" style="padding:6px 0">{{ noteCount }} NOTES</span><div class="row" style="gap:14px"><sc-if value="{{ canLockNow }}" hint-placeholder-val="{{ false }}"><span onClick="{{ lockNow }}" style="font:500 10px var(--mono);border-bottom:1px solid var(--ink);cursor:pointer" role="button" tabIndex="0">LOCK NOW</span></sc-if><span onClick="{{ newNote }}" class="tag" role="button" tabIndex="0">+ NEW NOTE</span></div></div></sc-if>
+<div data-list="1" data-pull="1" class="scroll" style="display:flex;flex-direction:column">
+<sc-if value="{{ pull.show }}" hint-placeholder-val="{{ false }}"><dc-import name="PullSync" pull="{{ pull }}" hint-size="100%,0px"></dc-import></sc-if>
+<sc-if value="{{ hasNotes }}" hint-placeholder-val="{{ true }}">
+<div data-owner="pin" style="margin:0 -22px {{ zoneGap }};padding:0 22px;background:{{ pinZoneBg }};transition:background .15s">
+<sc-if value="{{ nDrag }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 0 4px;font:500 9px var(--mono);letter-spacing:.12em;color:var(--pin-ink)">PINNED</div></sc-if>
+<sc-for list="{{ pinnedRows }}" as="n" hint-placeholder-count="1"><dc-import name="NoteRow" n="{{ n }}" hint-size="100%,90px"></dc-import></sc-for>
+<sc-if value="{{ showPinSlot }}" hint-placeholder-val="{{ false }}"><div class="lbl" style="margin:8px 0 12px;padding:14px 0;border:1px dashed {{ pinSlotBorder }};text-align:center;color:var(--ink2)">DROP HERE TO PIN</div></sc-if>
+</div>
+<div data-owner="unpin" style="margin:0 -22px;padding:0 22px;flex:1;background:{{ unpinZoneBg }};transition:background .15s">
+<sc-if value="{{ nDrag }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 0 4px;font:500 9px var(--mono);letter-spacing:.12em;color:var(--unpin-ink)">NOTES</div></sc-if>
+<sc-for list="{{ otherRows }}" as="n" hint-placeholder-count="3"><dc-import name="NoteRow" n="{{ n }}" hint-size="100%,90px"></dc-import></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ noNotes }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding-bottom:60px">
+<div style="position:relative;width:104px;height:116px">
+<div style="position:absolute;left:22px;top:2px;width:78px;height:100px;background:var(--chip);border:1px solid var(--line);transform:rotate(7deg)"></div>
+<div style="position:absolute;left:6px;top:10px;width:78px;height:100px;background:var(--sheet);border:1px solid var(--ink3);box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;gap:9px;box-shadow:0 6px 14px rgba(17,20,24,.08)">
+<div style="height:6px;width:58%;background:var(--ink3)"></div>
+<div style="height:2px;width:100%;background:var(--rule)"></div>
+<div style="height:2px;width:86%;background:var(--rule)"></div>
+<div style="height:2px;width:100%;background:var(--rule)"></div>
+<div style="height:2px;width:64%;background:var(--rule)"></div>
+</div>
+</div>
+<div style="font:500 20px var(--serif);color:var(--ink2)">No notes yet</div>
+<span onClick="{{ newNote }}" class="btn" role="button" tabIndex="0">Add your first note<i>→</i></span>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<div style="flex:none;background:var(--sheet);border-top:1px solid var(--rule);padding:0 0 14px">
+<div style="height:42px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;font:500 10px var(--mono);text-align:center">
+<span onClick="{{ tabToday }}" style="cursor:pointer;color:{{ tcToday }}" role="button" tabIndex="0">{{ todayTabLabel }}</span>
+<span onClick="{{ tabTasks }}" style="cursor:pointer;color:{{ tcTasks }}" role="button" tabIndex="0">TASKS</span>
+<span onPointerDown="{{ plusDown }}" onPointerUp="{{ plusUp }}" onPointerLeave="{{ plusUp }}" onClick="{{ plusClick }}" onContextMenu="{{ noMenu }}" style="justify-self:center;width:30px;height:30px;background:{{ plusBg }};color:var(--sheet);font:300 20px/30px var(--sans);cursor:pointer;transform:rotate({{ plusRot }});transition:transform .15s;-webkit-touch-callout:none" role="button" tabIndex="0" aria-label="Add">+</span>
+<span onClick="{{ tabLists }}" style="cursor:pointer;color:{{ tcLists }}" role="button" tabIndex="0">LISTS</span>
+<span onClick="{{ tabNotes }}" style="cursor:pointer;color:{{ tcNotes }}" role="button" tabIndex="0">NOTES</span>
+</div>
+<div style="width:120px;height:4px;border-radius:2px;background:var(--ink);margin:0 auto"></div>
+</div>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:16px;right:16px;bottom:76px;background:var(--ink);color:var(--sheet);padding:12px 14px;font:400 11px/1.4 var(--mono);z-index:90;display:flex;align-items:center;gap:14px"><span style="flex:1;min-width:0">{{ toast }}</span><sc-if value="{{ toastUndo }}" hint-placeholder-val="{{ false }}"><dc-import name="ToastAction" label="UNDO" act="{{ doUndo }}" hint-size="60px,14px"></dc-import></sc-if><sc-if value="{{ toastRetry }}" hint-placeholder-val="{{ false }}"><dc-import name="ToastAction" label="RETRY" mirror="{{ true }}" act="{{ doRetry }}" hint-size="64px,14px"></dc-import></sc-if></div></sc-if>
+
+<sc-if value="{{ dragging }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:56px;background:var(--sheet);border-top:1px solid var(--ink);padding:10px 14px 12px;z-index:35;display:flex;flex-direction:column;gap:8px"><div class="lbl" style="color:var(--ink2)">{{ dropTitle }}</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"><sc-for list="{{ dropBar }}" as="p" hint-placeholder-count="3"><div data-owner="{{ p.id }}" style="display:flex;align-items:center;gap:8px;padding:10px;border:1px solid {{ p.border }};background:{{ p.bg }};color:{{ p.color }}"><sc-if value="{{ p.isPerson }}" hint-placeholder-val="{{ true }}"><dc-import name="Avatar" ini="{{ p.ini }}" size="22" hint-size="22px,22px"></dc-import></sc-if><sc-if value="{{ p.isZone }}" hint-placeholder-val="{{ false }}"><span style="width:10px;height:10px;border-radius:50%;background:{{ p.dot }};flex:none"></span></sc-if><span style="font:500 13px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{ p.name }}</span></div></sc-for></div></div>
+<div style="position:absolute;left:16px;right:16px;top:{{ ghostTop }}px;background:var(--sheet);border:1px solid var(--ink);padding:12px 14px;display:flex;gap:12px;box-shadow:0 14px 30px rgba(17,20,24,.22);pointer-events:none;z-index:40;transform:rotate(-1deg)"><div style="margin-top:2px"><dc-import name="Checkbox" hint-size="16px,16px"></dc-import></div><div><div style="font:400 15px/20px var(--sans)">{{ ghostTitle }}</div><div class="meta" style="margin-top:3px">{{ ghostHint }}</div></div></div>
+</sc-if>
+
+<sc-if value="{{ detailOpen }}" hint-placeholder-val="{{ false }}">
+<div class="screen" style="z-index:50">
+<dc-import name="StatusBar" offline="{{ offline }}" hint-size="100%,44px"></dc-import>
+<div class="bar" style="padding-bottom:0"><span onClick="{{ closeDetail }}" class="cap" style="letter-spacing:0;cursor:pointer;padding:6px 0" role="button" tabIndex="0">← LISTS</span><span onClick="{{ toggleMenu }}" style="font:500 16px var(--mono);cursor:pointer;padding:2px 8px;border:1px solid {{ menuBorder }}" role="button" tabIndex="0" aria-label="List options">⋯</span></div>
+<div class="row" style="padding:12px 22px 0"><span style="width:12px;height:12px;background:{{ dt.chip }};flex:none"></span><span style="font:500 32px/36px var(--serif)">{{ dt.name }}</span></div>
+<div class="meta" style="padding:6px 22px 0">{{ dt.sub }}</div>
+<div class="scroll" style="padding-top:14px">
+<div style="border-top:1px solid var(--ink)">
+<sc-if value="{{ dt.isTasks }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ dt.cards }}" as="c" hint-placeholder-count="4"><dc-import name="TaskCard" c="{{ c }}" hint-size="100%,62px"></dc-import></sc-for></sc-if>
+<sc-if value="{{ dt.isShop }}" hint-placeholder-val="{{ false }}">
+<div class="ruled">
+<div class="row" style="height:48px"><span style="font:300 18px/16px var(--sans);width:16px;text-align:center;color:var(--ink3)">+</span><input value="{{ addText }}" onChange="{{ onAddText }}" onKeyDown="{{ onAddKey }}" placeholder="Add item" class="field" style="flex:1;min-width:0;border:0;padding:2px 0"></input><span onClick="{{ dt.newQtyTap }}" style="font:500 11px var(--mono);color:{{ dt.newQtyColor }};border-bottom:1px dashed var(--mute);padding:2px 0;cursor:pointer;white-space:nowrap" role="button" tabIndex="0">{{ dt.newQtyLabel }}</span><sc-if value="{{ dt.rowAdd }}" hint-placeholder-val="{{ false }}"><span onClick="{{ addToList }}" class="tag" role="button" tabIndex="0">ADD</span></sc-if></div>
+<sc-if value="{{ dt.newOpen }}" hint-placeholder-val="{{ false }}"><div style="padding:2px 0 14px 28px"><dc-import name="QtyEditor" q="{{ dt.newQty }}" hint-size="100%,72px"></dc-import></div></sc-if>
+</div>
+<sc-for list="{{ dt.shopRows }}" as="r" hint-placeholder-count="4">
+<sc-if value="{{ r.firstBought }}" hint-placeholder-val="{{ false }}"><div class="ruled" style="display:flex;align-items:center;gap:10px;margin-top:18px;padding:10px 0 8px;border-top:1px solid var(--ink)"><span onClick="{{ dt.toggleBought }}" class="row" style="flex:1;gap:8px;cursor:pointer;font:500 10px var(--mono);letter-spacing:.06em" role="button" tabIndex="0"><span style="font:400 14px/10px var(--mono);width:10px">{{ dt.boughtSign }}</span>BOUGHT · {{ dt.boughtCount }}</span><span onClick="{{ clearList }}" style="font:500 10px var(--mono);color:var(--ink2);cursor:pointer" role="button" tabIndex="0">CLEAR</span></div></sc-if>
+<sc-if value="{{ r.show }}" hint-placeholder-val="{{ true }}">
+<div class="ruled">
+<div class="row" style="height:48px">
+<span onClick="{{ r.onToggle }}" style="display:flex;flex:none;cursor:pointer" role="button" tabIndex="0"><dc-import name="Checkbox" on="{{ r.done }}" hint-size="16px,16px"></dc-import></span>
+<span onClick="{{ r.onToggle }}" style="flex:1;min-width:0;cursor:pointer;font:400 15px var(--sans);color:{{ r.titleColor }};text-decoration:{{ r.deco }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis" role="button" tabIndex="0">{{ r.title }}</span>
+<span onClick="{{ r.onQty }}" style="font:500 11px var(--mono);color:{{ r.qtyColor }};border-bottom:1px dashed {{ r.qtyLine }};padding:2px 0;cursor:pointer;white-space:nowrap" role="button" tabIndex="0">{{ r.qty }}</span>
+</div>
+<sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}"><div style="padding:2px 0 14px 28px"><dc-import name="QtyEditor" q="{{ r.q }}" hint-size="100%,72px"></dc-import></div></sc-if>
+</div>
+</sc-if>
+</sc-for>
+</sc-if>
+<sc-if value="{{ dt.isEmpty }}" hint-placeholder-val="{{ false }}"><div class="ruled" style="padding:22px 0;font:500 18px var(--serif);color:var(--ink3)">Empty list.</div></sc-if>
+<sc-if value="{{ dt.isTasks }}" hint-placeholder-val="{{ false }}"><div class="row ruled" style="padding:10px 0"><span style="font:300 18px/16px var(--sans);width:16px;text-align:center;color:var(--ink3)">+</span><input value="{{ addText }}" onChange="{{ onAddText }}" onKeyDown="{{ onAddKey }}" placeholder="Add task" class="field" style="flex:1;border:0;padding:2px 0"></input><sc-if value="{{ hasAddText }}" hint-placeholder-val="{{ false }}"><span onClick="{{ addToList }}" class="tag" role="button" tabIndex="0">ADD</span></sc-if></div></sc-if>
+</div>
+</div>
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ toggleMenu }}" style="position:absolute;inset:0;z-index:54" role="button" tabIndex="0"></div>
+<div class="menu" style="top:88px">
+<div onClick="{{ editList }}" role="button" tabIndex="0">Edit list</div>
+<div onClick="{{ clearList }}" role="button" tabIndex="0">{{ dt.clearLabel }}</div>
+<div onClick="{{ deleteList }}" role="button" tabIndex="0"><div style="color:{{ dt.delColor }}">Delete list</div><sc-if value="{{ dt.isDefault }}" hint-placeholder-val="{{ false }}"><div class="lbl" style="letter-spacing:0;margin-top:2px">BUILT-IN LISTS CAN'T BE DELETED</div></sc-if></div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ newOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeNew }}" class="scrim" style="z-index:65" role="button" tabIndex="0"></div>
+<div class="sheet" style="z-index:66;padding-bottom:24px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<sc-if value="{{ draftIsEdit }}" hint-placeholder-val="{{ false }}"><span style="font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink2)">EDIT LIST</span></sc-if>
+<sc-if value="{{ draftIsNew }}" hint-placeholder-val="{{ true }}"><dc-import name="Segmented" opts="{{ typeOpts }}" hint-size="140px,22px"></dc-import></sc-if>
+<span onClick="{{ closeNew }}" class="x" role="button" tabIndex="0" aria-label="Close">✕</span>
+</div>
+<div class="row" style="gap:14px;border-bottom:1px solid var(--ink);padding-bottom:8px">
+<span style="flex:none;width:14px;height:14px;background:{{ draftChip }}"></span>
+<input value="{{ draftName }}" onChange="{{ onDraftName }}" placeholder="{{ draftNamePh }}" class="field" style="flex:1;border:0;font:500 22px/30px var(--serif);padding:2px 0"></input>
+</div>
+<sc-if value="{{ draftIsNew }}" hint-placeholder-val="{{ true }}"><div>
+<sc-for list="{{ draftEntries }}" as="e" hint-placeholder-count="0"><div class="row ruled" style="padding:10px 0"><dc-import name="Checkbox" hint-size="16px,16px"></dc-import><span style="flex:1;font:400 15px var(--sans)">{{ e.text }}</span><span onClick="{{ e.onRemove }}" style="font:400 14px var(--sans);color:var(--ink3);cursor:pointer;padding:0 4px" role="button" tabIndex="0" aria-label="Remove">✕</span></div></sc-for>
+<div class="row ruled" style="padding:10px 0"><span style="font:300 18px/16px var(--sans);width:16px;text-align:center;color:var(--ink3)">+</span><input value="{{ draftEntry }}" onChange="{{ onDraftEntry }}" onKeyDown="{{ onDraftEntryKey }}" placeholder="{{ draftEntryPh }}" class="field" style="flex:1;border:0;padding:2px 0"></input><sc-if value="{{ hasDraftEntry }}" hint-placeholder-val="{{ false }}"><span onClick="{{ addDraftEntry }}" class="tag" role="button" tabIndex="0">ADD</span></sc-if></div>
+</div></sc-if>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div class="lbl">LIST FOR</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px 16px"><sc-for list="{{ draftCircles }}" as="o" hint-placeholder-count="3"><span onClick="{{ o.onClick }}" class="opt {{ o.on }}" style="display:flex;align-items:center;gap:6px;padding-bottom:3px" role="button" tabIndex="0"><span style="font:500 13px var(--sans)">{{ o.label }}</span><sc-if value="{{ o.hasMono }}" hint-placeholder-val="{{ false }}"><span class="cchip">{{ o.mono }}</span></sc-if></span></sc-for></div>
+</div>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:14px">
+<span class="lbl" style="letter-spacing:0">{{ draftCount }}</span>
+<span onClick="{{ createList }}" class="btn" role="button" tabIndex="0">{{ draftCta }}<i>→</i></span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ noteOpen }}" hint-placeholder-val="{{ false }}">
+<div class="screen" style="z-index:50;background:var(--sheet)">
+<dc-import name="StatusBar" offline="{{ offline }}" hint-size="100%,44px"></dc-import>
+<div class="bar ruled"><span onClick="{{ closeNote }}" class="cap" style="letter-spacing:0;cursor:pointer;padding:6px 0" role="button" tabIndex="0">← NOTES</span><div class="row" style="gap:8px"><sc-if value="{{ nt.readable }}" hint-placeholder-val="{{ true }}"><span onClick="{{ toggleNoteEdit }}" style="font:500 10px var(--mono);padding:6px 10px;border:1px solid var(--ink);cursor:pointer;background:{{ nt.editBg }};color:{{ nt.editColor }}" role="button" tabIndex="0">{{ nt.editLabel }}</span></sc-if><span onClick="{{ toggleNoteMenu }}" style="font:500 16px var(--mono);cursor:pointer;padding:2px 8px;border:1px solid var(--rule)" role="button" tabIndex="0" aria-label="Note options">⋯</span></div></div>
+
+<sc-if value="{{ nt.showLock }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 40px 80px;gap:14px">
+<div style="font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink3)">LOCKED NOTE</div>
+<div style="font:500 26px var(--serif)">{{ nt.title }}</div>
+<input type="password" value="{{ pw }}" onChange="{{ onPw }}" onKeyDown="{{ onPwKey }}" placeholder="Notes password" class="field" style="font-size:16px;padding:8px 0"></input>
+<sc-if value="{{ pwErr }}" hint-placeholder-val="{{ false }}"><div style="font:500 10px var(--mono);color:var(--red);margin-top:-6px">{{ pwErr }}</div></sc-if>
+<div style="display:flex;justify-content:flex-end"><span onClick="{{ unlock }}" class="btn" role="button" tabIndex="0">Unlock<i>→</i></span></div>
+<div style="font:400 10px/1.6 var(--mono);color:var(--ink3)">ONE PASSWORD FOR ALL LOCKED NOTES · STAYS OPEN UNTIL YOU CLOSE THE APP · DEMO PASSWORD 1234</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ nt.editing }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 22px 0">
+<input value="{{ nt.titleVal }}" onChange="{{ onNoteTitle }}" placeholder="Title" class="field" style="flex:none;border:0;font:500 28px/34px var(--serif);padding:0"></input>
+<div style="flex:1;min-height:0;overflow-y:auto;padding:12px 0 96px">
+<div style="display:grid;grid-template-columns:minmax(0,1fr);min-height:100%">
+<div style="grid-area:1/1;white-space:pre-wrap;overflow-wrap:break-word;font:400 14px/22px var(--mono);pointer-events:none"><sc-for list="{{ mdSegs }}" as="sg" hint-placeholder-count="1"><span style="color:{{ sg.color }}">{{ sg.text }}</span></sc-for></div>
+<textarea ref="{{ taRef }}" value="{{ nt.body }}" onChange="{{ onNoteBody }}" spellCheck="false" style="grid-area:1/1;width:100%;box-sizing:border-box;margin:0;padding:0;border:0;outline:none;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;font:400 14px/22px var(--mono);color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink);background:transparent"></textarea>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:14px;right:14px;bottom:26px;display:flex;background:var(--sheet);border:1px solid var(--ink);box-shadow:0 12px 28px rgba(17,20,24,.18);padding:3px;z-index:52">
+<sc-for list="{{ tools }}" as="tb" hint-placeholder-count="11"><span onPointerDown="{{ tb.onDown }}" onMouseDown="{{ tb.onDown }}" onClick="{{ tb.onClick }}" style="flex:1;height:36px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:{{ tb.fw }};font-style:{{ tb.fs }};text-decoration:{{ tb.deco }};cursor:pointer" style-hover="background:var(--chip)" role="button" tabIndex="0">{{ tb.label }}</span></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ nt.viewing }}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;overflow-y:auto;padding:18px 22px 28px;display:flex;flex-direction:column;gap:10px">
+<div style="font:500 28px/34px var(--serif)">{{ nt.title }}</div>
+<div style="margin-bottom:8px"><dc-import name="NoteMeta" edited="{{ nt.edited }}" locked="{{ nt.locked }}" others="{{ nt.others }}" circle="{{ nt.circle }}" hint-size="100%,20px"></dc-import></div>
+<sc-for list="{{ nt.blocks }}" as="bk" hint-placeholder-count="4">
+<sc-if value="{{ bk.h1 }}" hint-placeholder-val="{{ false }}"><div style="font:500 24px/30px var(--serif);margin-top:6px"><dc-import name="Segs" segs="{{ bk.segs }}" hint-size="100%,30px"></dc-import></div></sc-if>
+<sc-if value="{{ bk.h2 }}" hint-placeholder-val="{{ false }}"><div style="font:500 20px/26px var(--serif);margin-top:6px"><dc-import name="Segs" segs="{{ bk.segs }}" hint-size="100%,26px"></dc-import></div></sc-if>
+<sc-if value="{{ bk.h3 }}" hint-placeholder-val="{{ false }}"><div style="font:600 15px/22px var(--sans);margin-top:4px"><dc-import name="Segs" segs="{{ bk.segs }}" hint-size="100%,22px"></dc-import></div></sc-if>
+<sc-if value="{{ bk.p }}" hint-placeholder-val="{{ true }}"><div style="font:400 15px/23px var(--sans)"><dc-import name="Segs" segs="{{ bk.segs }}" hint-size="100%,23px"></dc-import></div></sc-if>
+<sc-if value="{{ bk.li }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;font:400 15px/22px var(--sans)"><span style="color:var(--ink3);flex:none">—</span><dc-import name="Segs" segs="{{ bk.segs }}" hint-size="100%,22px"></dc-import></div></sc-if>
+<sc-if value="{{ bk.ol }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;font:400 15px/22px var(--sans)"><span style="font:400 12px/22px var(--mono);color:var(--ink3);flex:none;min-width:18px">{{ bk.num }}.</span><dc-import name="Segs" segs="{{ bk.segs }}" hint-size="100%,22px"></dc-import></div></sc-if>
+<sc-if value="{{ bk.chk }}" hint-placeholder-val="{{ false }}"><div onClick="{{ bk.onToggle }}" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font:400 15px/22px var(--sans)" role="button" tabIndex="0"><span style="display:flex;flex:none;padding-top:3px"><dc-import name="Checkbox" on="{{ bk.done }}" hint-size="16px,16px"></dc-import></span><span style="color:{{ bk.color }};text-decoration:{{ bk.deco }}"><dc-import name="Segs" segs="{{ bk.segs }}" hint-size="100%,22px"></dc-import></span></div></sc-if>
+<sc-if value="{{ bk.quote }}" hint-placeholder-val="{{ false }}"><div style="border-left:1.5px solid var(--ink3);padding:2px 0 2px 14px;font:italic 400 17px/25px var(--serif);color:var(--ink2)"><dc-import name="Segs" segs="{{ bk.segs }}" hint-size="100%,25px"></dc-import></div></sc-if>
+<sc-if value="{{ bk.code }}" hint-placeholder-val="{{ false }}"><div style="background:var(--paper);border:1px solid var(--rule);padding:10px 12px;font:400 12.5px/19px var(--mono);white-space:pre-wrap">{{ bk.text }}</div></sc-if>
+<sc-if value="{{ bk.hr }}" hint-placeholder-val="{{ false }}"><div style="border-top:1px solid var(--rule);margin:6px 0"></div></sc-if>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ noteMenu }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ toggleNoteMenu }}" style="position:absolute;inset:0;z-index:54" role="button" tabIndex="0"></div>
+<div class="menu" style="top:92px">
+<div style="cursor:default"><div class="lbl" style="margin-bottom:8px">NOTE FOR</div><div style="display:flex;flex-wrap:wrap;gap:10px 16px"><sc-for list="{{ noteCircles }}" as="o" hint-placeholder-count="3"><span onClick="{{ o.onClick }}" class="opt {{ o.on }}" style="display:flex;align-items:center;gap:6px;padding-bottom:3px" role="button" tabIndex="0"><span style="font:500 13px var(--sans)">{{ o.label }}</span><sc-if value="{{ o.hasMono }}" hint-placeholder-val="{{ false }}"><span class="cchip">{{ o.mono }}</span></sc-if></span></sc-for></div></div>
+<div onClick="{{ toggleLock }}" role="button" tabIndex="0">{{ nt.lockLabel }}</div>
+<div onClick="{{ deleteNote }}" style="color:var(--red)" role="button" tabIndex="0">Delete note</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ pwSheetOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closePwSheet }}" class="scrim" style="z-index:80" role="button" tabIndex="0"></div>
+<div class="sheet" style="z-index:81;max-height:none;padding-bottom:28px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="font:500 20px/26px var(--serif)">One password for every locked note.</div><span onClick="{{ closePwSheet }}" class="x" style="padding:3px 4px" role="button" tabIndex="0" aria-label="Close">✕</span></div>
+<div style="font:400 13px/19px var(--sans);color:var(--ink2);margin-top:-10px">If you forget your password, no one can recover it. Not you, not us.</div>
+<sc-if value="{{ pwNeedCurrent }}" hint-placeholder-val="{{ false }}"><input type="password" value="{{ pwC }}" onChange="{{ onPwC }}" placeholder="Current password" class="field" style="font-size:14px;border-color:var(--line)"></input></sc-if>
+<input type="password" value="{{ pwA }}" onChange="{{ onPwA }}" placeholder="New password" class="field" style="font-size:14px"></input>
+<input type="password" value="{{ pwB }}" onChange="{{ onPwB }}" placeholder="Confirm password" class="field" style="font-size:14px"></input>
+<sc-if value="{{ pwSheetErr }}" hint-placeholder-val="{{ false }}"><div style="font:500 10px var(--mono);color:var(--red);margin-top:-8px">{{ pwSheetErr }}</div></sc-if>
+<div style="display:flex;justify-content:flex-end"><span onClick="{{ setPassword }}" class="btn" role="button" tabIndex="0">{{ pwCta }}<i>→</i></span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ nsOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeNs }}" class="scrim" style="z-index:80" role="button" tabIndex="0"></div>
+<div class="sheet" style="z-index:81;padding-bottom:28px;gap:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--ink)"><div style="font:500 20px/26px var(--serif)">Notifications</div><span onClick="{{ closeNs }}" class="x" style="padding:3px 4px" role="button" tabIndex="0" aria-label="Close">✕</span></div>
+<sc-for list="{{ nsMain }}" as="r" hint-placeholder-count="3"><div class="row ruled" style="gap:14px;padding:12px 0"><div style="flex:1;min-width:0"><div style="font:400 15px var(--sans)">{{ r.label }}</div><div class="lbl" style="margin-top:3px">{{ r.sub }}</div></div><dc-import name="Switch" on="{{ r.on }}" toggle="{{ r.toggle }}" hint-size="32px,18px"></dc-import></div></sc-for>
+<sc-if value="{{ nsEod }}" hint-placeholder-val="{{ true }}"><div class="row ruled" style="padding:10px 0"><span class="lbl" style="flex:1">SEND THE SUMMARY AT</span><input type="time" value="{{ nsTime }}" onChange="{{ onNsTime }}" class="field" style="border:0;font:500 15px var(--mono);padding:2px 0"></input></div></sc-if>
+<div class="lbl" style="letter-spacing:.08em;margin-top:22px;padding-bottom:8px;border-bottom:1px solid var(--ink)">CIRCLES</div>
+<sc-for list="{{ nsCircles }}" as="r" hint-placeholder-count="3"><div class="row ruled" style="gap:14px;padding:12px 0"><div style="flex:1;min-width:0"><div class="row" style="gap:8px"><span style="font:400 15px var(--sans)">{{ r.label }}</span><span class="cchip">{{ r.mono }}</span></div><div class="lbl" style="margin-top:3px">{{ r.sub }}</div></div><dc-import name="Switch" on="{{ r.on }}" toggle="{{ r.toggle }}" hint-size="32px,18px"></dc-import></div></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ pickerOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closePicker }}" style="position:absolute;inset:0;background:rgba(245,247,249,.7);z-index:70" role="button" tabIndex="0"></div>
+<div style="position:absolute;left:50%;bottom:68px;transform:translateX(-50%);width:200px;background:var(--sheet);border:1px solid var(--ink);z-index:71;box-shadow:0 14px 30px rgba(17,20,24,.16)">
+<sc-for list="{{ pickTypes }}" as="p" hint-placeholder-count="3"><div onClick="{{ p.onClick }}" class="row ruled" style="padding:13px 16px;cursor:pointer" role="button" tabIndex="0"><span style="width:16px;text-align:center;font:400 14px var(--mono)">{{ p.icon }}</span><span style="font:400 15px var(--sans);flex:1">{{ p.label }}</span></div></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeAdd }}" class="scrim" style="z-index:72" role="button" tabIndex="0"></div>
+<div class="sheet" style="z-index:73">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink2)">{{ ad.heading }}</span><span onClick="{{ closeAdd }}" class="x" role="button" tabIndex="0" aria-label="Close">✕</span></div>
+<input ref="{{ addRef }}" value="{{ ad.title }}" onChange="{{ onAddTitle }}" onKeyDown="{{ onAddTitleKey }}" placeholder="{{ ad.ph }}" class="field" style="font:500 22px/30px var(--serif);padding:2px 0 8px"></input>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div class="lbl" style="display:flex;justify-content:space-between"><span>LIST</span><span style="color:var(--red)">{{ ad.listHint }}</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;max-height:150px;overflow-y:auto;padding-bottom:2px">
+<sc-for list="{{ ad.listGroups }}" as="g" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:6px">
+<div class="row" style="gap:6px"><span class="lbl" style="color:var(--ink3)">{{ g.title }}</span><sc-if value="{{ g.hasMono }}" hint-placeholder-val="{{ false }}"><span class="cchip">{{ g.mono }}</span></sc-if></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 16px"><sc-for list="{{ g.lists }}" as="l" hint-placeholder-count="3"><span onClick="{{ l.onClick }}" class="opt {{ l.on }}" style="flex:none;display:flex;align-items:center;gap:6px;padding-bottom:3px" role="button" tabIndex="0"><span style="width:8px;height:8px;background:{{ l.chip }}"></span><span style="font:500 13px var(--sans)">{{ l.name }}</span></span></sc-for></div>
+</div></sc-for>
+</div>
+</div>
+<sc-if value="{{ ad.showFor }}" hint-placeholder-val="{{ false }}"><dc-import name="ForPicker" f="{{ ad.forPick }}" hint-size="100%,28px"></dc-import></sc-if>
+<sc-if value="{{ ad.isItem }}" hint-placeholder-val="{{ false }}"><dc-import name="QtyEditor" q="{{ ad.qty }}" hint-size="100%,72px"></dc-import></sc-if>
+<sc-if value="{{ ad.isTask }}" hint-placeholder-val="{{ true }}">
+<div onClick="{{ toggleMore }}" style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid {{ ad.moreLine }};cursor:pointer" role="button" tabIndex="0"><span style="font:500 10px var(--mono);letter-spacing:.06em;display:flex;gap:8px;align-items:center"><span style="font:400 14px/10px var(--mono);width:10px">{{ ad.moreCaret }}</span>MORE</span><span style="flex:1;font:400 10px var(--mono);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right">{{ ad.summary }}</span></div>
+<sc-if value="{{ ad.more }}" hint-placeholder-val="{{ false }}"><dc-import name="TaskCard" c="{{ ad.card }}" hint-size="100%,300px"></dc-import></sc-if>
+</sc-if>
+<span onClick="{{ saveAdd }}" style="font:500 14px var(--sans);padding:14px;background:{{ ad.saveBg }};color:var(--sheet);text-align:center;cursor:{{ ad.saveCursor }}" role="button" tabIndex="0">{{ ad.saveLabel }}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ monthOpen }}" hint-placeholder-val="{{ false }}">
+<div class="screen" style="z-index:50">
+<dc-import name="StatusBar" offline="{{ offline }}" hint-size="100%,44px"></dc-import>
+<div class="bar" style="padding-bottom:0">
+<span onClick="{{ closeMonth }}" class="cap" style="letter-spacing:0;cursor:pointer;padding:6px 0" role="button" tabIndex="0">← BACK</span>
+<span onClick="{{ goTodayFromMonth }}" style="font:400 10px var(--mono);color:var(--ink2);border-bottom:1px solid var(--ink3);cursor:pointer" role="button" tabIndex="0">TODAY</span>
+</div>
+<div style="padding:14px 22px 0;display:flex;gap:14px;align-items:baseline">
+<label style="display:flex;align-items:baseline;gap:6px;cursor:pointer"><select value="{{ calM }}" onChange="{{ onMonthSel }}" style="font:500 34px/38px var(--serif);color:var(--ink);background:transparent;border:0;padding:0;cursor:pointer;outline:none"><sc-for list="{{ monthOpts }}" as="m" hint-placeholder-count="12"><option value="{{ m.v }}">{{ m.label }}</option></sc-for></select><span class="meta">▾</span></label>
+<label style="display:flex;align-items:baseline;gap:6px;cursor:pointer"><select value="{{ calY }}" onChange="{{ onYearSel }}" style="font:400 20px var(--mono);color:var(--ink2);background:transparent;border:0;padding:0;cursor:pointer;outline:none"><sc-for list="{{ yearOpts }}" as="y" hint-placeholder-count="7"><option value="{{ y }}">{{ y }}</option></sc-for></select><span class="meta">▾</span></label>
+</div>
+<div style="padding:18px 22px 0">
+<div style="display:grid;grid-template-columns:repeat(7,1fr);font:400 10px var(--mono);color:var(--ink3);text-align:center;padding-bottom:8px;border-bottom:1px solid var(--ink)"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);transform:translateX({{ calShift }}px);opacity:{{ calOpacity }};transition:transform .22s, opacity .22s">
+<sc-for list="{{ calCells }}" as="c" hint-placeholder-count="42"><div onClick="{{ c.onClick }}" class="ruled" style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;background:{{ c.bg }};color:{{ c.color }}" role="button" tabIndex="0"><span style="font:400 15px var(--mono);border-bottom:{{ c.todayLine }};padding-bottom:1px">{{ c.num }}</span><span style="display:flex;gap:2px;height:5px"><sc-for list="{{ c.dots }}" as="dd" hint-placeholder-count="0"><span style="width:5px;height:5px;border-radius:50%;background:{{ dd }}"></span></sc-for></span></div></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;padding-top:14px;font:400 10px var(--mono);color:var(--ink3)"><span>‹ SWIPE TO CHANGE MONTH ›</span><span>DOTS = LIST COLOURS</span></div>
+</div>
+</div>
+</sc-if>
+
+<div onClick="{{ closeDrawer }}" class="scrim" style="opacity:{{ scrimOpacity }};pointer-events:{{ scrimEvents }};transition:opacity .25s;z-index:60" role="button" tabIndex="0"></div>
+<div style="position:absolute;top:0;bottom:0;left:0;width:300px;background:var(--sheet);border-right:1px solid var(--rule);transform:translateX({{ drawerX }});transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:61;display:flex;flex-direction:column;padding:58px 22px 22px;box-sizing:border-box;gap:22px;overflow-y:auto">
+<div class="row" style="padding-bottom:18px;border-bottom:1px solid var(--ink)">
+<dc-import name="Avatar" ini="AS" size="40" tone="ink" hint-size="40px,40px"></dc-import>
+<div><div style="font:500 20px var(--serif)">Aarav Sharma</div><div class="meta">aarav@sharma.family</div></div>
+</div>
+<sc-for list="{{ circleBlocks }}" as="cb" hint-placeholder-count="2"><div>
+<div class="ruled" style="padding-bottom:8px;display:flex;align-items:flex-end;gap:8px"><div style="flex:1;min-width:0"><div class="lbl" style="letter-spacing:.08em">CIRCLE</div><div style="font:500 19px/24px var(--serif);margin-top:2px">{{ cb.name }}</div></div><span class="cchip" style="margin-bottom:5px">{{ cb.mono }}</span></div>
+<sc-for list="{{ cb.members }}" as="m" hint-placeholder-count="3"><div class="ruled" style="display:flex;align-items:center;gap:10px;padding:10px 0"><dc-import name="Avatar" ini="{{ m.ini }}" size="24" tone="{{ m.tone }}" hint-size="24px,24px"></dc-import><span style="flex:1;font:400 15px var(--sans)">{{ m.name }}</span></div></sc-for>
+</div></sc-for>
+<sc-if value="{{ notifOff }}" hint-placeholder-val="{{ false }}"><div class="ruled" style="display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--rule)"><span style="font:400 14px/20px var(--mono);color:var(--ink3)">◔</span><div><div style="font:400 15px var(--sans)">Reminders are off</div><div class="lbl" style="margin-top:4px;line-height:1.5">TURN ON NOTIFICATIONS FOR WHAT'S NEXT IN YOUR PHONE'S SETTINGS</div></div></div></sc-if>
+<div><div class="lbl" style="letter-spacing:.08em">ACCOUNT</div>
+<div onClick="{{ openNotifs }}" class="row ruled" style="margin-top:4px;gap:10px;padding:10px 0;cursor:pointer;font:400 15px var(--sans)" role="button" tabIndex="0"><svg width="16" height="16" viewBox="0 0 16 16" style="display:block;flex:none"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1.2 1.5H2.8Z M6.4 14.2a1.7 1.7 0 0 0 3.2 0" style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round"></path></svg><span>Notifications</span></div>
+<div onClick="{{ openPwChange }}" class="row ruled" style="gap:10px;padding:10px 0;cursor:pointer;font:400 15px var(--sans)" role="button" tabIndex="0"><svg width="16" height="16" viewBox="0 0 16 16" style="display:block;flex:none"><path d="M3 7H13V14.5H3Z M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" style="fill:none;stroke:var(--ink);stroke-width:1.5"></path></svg><span>Note Lock &amp; Password</span></div>
+</div>
+<div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center"><span onClick="{{ logOut }}" style="font:500 13px var(--sans);padding:10px 14px;border:1px solid var(--ink);cursor:pointer" role="button" tabIndex="0">Log out</span><span class="lbl" style="letter-spacing:0">V0.1.0</span></div>
+</div>
+
+<sc-if value="{{ permOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ permLater }}" class="scrim" style="z-index:150" role="button" tabIndex="0"></div>
+<div class="sheet" style="z-index:151;max-height:none;padding:22px 22px 30px;gap:14px">
+<dc-import name="Mark" size="28" hint-size="28px,28px"></dc-import>
+<div style="font:500 24px/30px var(--serif);margin-top:4px">{{ permTitle }}</div>
+<div style="font:400 15px/22px var(--sans);color:var(--ink2)">We'll tell you when a task is due, when someone gives you one, and how your day went.</div>
+<span onClick="{{ permYes }}" class="btn" style="margin-top:8px;height:50px;padding:0;font-size:15px" role="button" tabIndex="0">Turn on reminders</span>
+<span onClick="{{ permLater }}" style="align-self:center;font:500 14px var(--sans);color:var(--ink2);cursor:pointer;padding:4px 10px" role="button" tabIndex="0">Not now</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ osPromptOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:160;display:flex;align-items:center;justify-content:center;font-family:var(--os)">
+<div style="width:270px;background:rgba(242,242,247,.97);border-radius:14px;overflow:hidden;text-align:center">
+<div style="padding:18px 16px 16px"><div style="font:600 17px/22px var(--os)">“What's next” Would Like to Send You Notifications</div><div style="font:400 13px/17px var(--os);margin-top:6px;color:var(--os-sub)">Notifications may include alerts, sounds and icon badges. These can be configured in Settings.</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid rgba(60,60,67,.36);color:var(--os-blue)"><span onClick="{{ osDeny }}" style="padding:11px 0;font:400 17px var(--os);border-right:.5px solid rgba(60,60,67,.36);cursor:pointer" role="button" tabIndex="0">Don't Allow</span><span onClick="{{ osAllow }}" style="padding:11px 0;font:600 17px var(--os);cursor:pointer" role="button" tabIndex="0">Allow</span></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ lockOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:180;background:linear-gradient(180deg,var(--os-dusk) 0%,var(--ink) 100%);display:flex;flex-direction:column;color:var(--sheet);font-family:var(--os)">
+<dc-import name="StatusBar" time="21:00" hint-size="100%,44px"></dc-import>
+<div style="text-align:center;margin-top:18px;font:500 16px var(--os);opacity:.85">Monday 26 October</div>
+<div style="text-align:center;font:200 84px/1 var(--os);letter-spacing:-.02em;margin-top:4px">21:00</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:34px 10px 0;overflow-y:auto">
+<sc-for list="{{ notifs }}" as="n" hint-placeholder-count="3">
+<div style="background:rgba(245,247,249,.92);color:var(--ink);border-radius:18px;overflow:hidden">
+<div onClick="{{ n.onOpen }}" style="padding:12px 14px;display:flex;flex-direction:column;gap:4px;cursor:pointer" role="button" tabIndex="0">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:5px;background:var(--ink);display:flex;align-items:center;justify-content:center;flex:none"><dc-import name="Mark" size="13" tone="white" hint-size="13px,13px"></dc-import></span><span class="lbl" style="flex:1;color:var(--ink2)">WHAT'S NEXT</span><span style="font:400 12px var(--os);color:var(--ink2)">{{ n.when }}</span></div>
+<div style="font:600 15px/20px var(--os);margin-top:2px">{{ n.title }}</div>
+<div style="font:400 14px/19px var(--os);color:var(--ink2)">{{ n.body }}</div>
+</div>
+<sc-if value="{{ n.hasActions }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(17,20,24,.1);font:500 14px var(--os);text-align:center"><span onClick="{{ n.onDone }}" style="padding:11px 0;border-right:1px solid rgba(17,20,24,.1);cursor:pointer" role="button" tabIndex="0">Done</span><span onClick="{{ n.onSnooze }}" style="padding:11px 0;cursor:pointer" role="button" tabIndex="0">Snooze 1 hr</span></div></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ noNotifs }}" hint-placeholder-val="{{ false }}"><div style="text-align:center;font:400 13px var(--os);opacity:.6;margin-top:20px">No notifications</div></sc-if>
+</div>
+<div onClick="{{ closeLock }}" style="flex:none;padding:16px 0 14px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer" role="button" tabIndex="0"><span style="font:400 12px var(--os);opacity:.7">Tap to open</span><span style="width:134px;height:5px;border-radius:3px;background:var(--sheet)"></span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showSplash }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:200;background:var(--rule);display:flex;align-items:center;justify-content:center"><dc-import name="Mark" size="76" animated="{{ true }}" hint-size="76px,76px"></dc-import></div>
+</sc-if>
+
+<sc-if value="{{ showLogin }}" hint-placeholder-val="{{ false }}">
+<div class="screen" style="z-index:200;background:var(--rule)">
+<dc-import name="StatusBar" offline="{{ offline }}" hint-size="100%,44px"></dc-import>
+<div style="flex:1;display:flex;flex-direction:column;padding:56px 26px 34px">
+<div class="row"><dc-import name="Mark" size="34" hint-size="34px,34px"></dc-import><div style="font:500 34px/38px var(--serif);letter-spacing:-.01em">What's next</div></div>
+<div style="margin-top:44px;font:400 12px var(--mono);letter-spacing:.08em;color:var(--ink2)">SIGN IN WITH YOUR EMAIL</div>
+<input type="email" value="{{ loginEmail }}" onChange="{{ onLoginEmail }}" onKeyDown="{{ onLoginKey }}" placeholder="you@example.com" autoCapitalize="none" spellCheck="false" class="field" style="border-bottom:1.5px solid {{ loginLine }};padding:4px 0 10px;font-size:18px"></input>
+<div style="min-height:18px;margin-top:8px;font:400 10px var(--mono);letter-spacing:.06em;color:var(--red)">{{ loginErr }}</div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:14px">
+<span onClick="{{ submitLogin }}" class="btn" style="height:52px;padding:0;font-size:15px;background:{{ loginBg }}" role="button" tabIndex="0">
+<sc-if value="{{ loginChecking }}" hint-placeholder-val="{{ false }}"><dc-import name="Mark" size="20" tone="white" animated="{{ true }}" hint-size="20px,20px"></dc-import></sc-if>
+<sc-if value="{{ loginIdle }}" hint-placeholder-val="{{ true }}"><span>{{ loginCta }}</span><span>→</span></sc-if>
+</span>
+<div style="font:400 10px/1.5 var(--mono);letter-spacing:.04em;color:var(--ink3);text-align:center">DEMO: AARAV@SHARMA.FAMILY</div>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":880}}'>
+// What's Next v0.1.0 prototype. Colours come from tokens.css; T maps them for inline styles.
+const T = {
+  ink: 'var(--ink)', ink2: 'var(--ink2)', ink3: 'var(--ink3)', mute: 'var(--mute)', rule: 'var(--rule)', line: 'var(--line)',
+  paper: 'var(--paper)', sheet: 'var(--sheet)', wash: 'var(--wash)', chip: 'var(--chip)', red: 'var(--red)', link: 'var(--link)', mono: 'var(--mono)',
+  pinWash: 'var(--pin-wash)', pinHover: 'var(--pin-hover)', pinSlot: 'var(--pin-slot)', pinInk: 'var(--pin-ink)',
+  unpinWash: 'var(--unpin-wash)', unpinHover: 'var(--unpin-hover)'
+};
+const HUES = [250, 300, 150, 60, 200, 340, 25, 100, 280, 180];
+const hueFill = h => `oklch(0.55 0.13 ${h})`;
+const hueText = h => `oklch(0.45 0.12 ${h})`;
+
+// dates
+const TODAY = new Date(2026, 9, 26);
+const DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const same = (a, b) => key(a) === key(b);
+const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const monday = d => add(d, -((d.getDay() + 6) % 7));
+const fromKey = k => new Date(k + 'T00:00');
+const ord = n => n + (n % 10 === 1 && n !== 11 ? 'ST' : n % 10 === 2 && n !== 12 ? 'ND' : n % 10 === 3 && n !== 13 ? 'RD' : 'TH');
+const schedAt = lvl => lvl === 'day' ? key(TODAY) : lvl === 'week' ? key(monday(TODAY)) : key(TODAY).slice(0, 7);
+const SCHED = { day: 'TODAY', week: 'THIS WEEK', month: 'THIS MONTH' };
+const NEXT = { none: 'day', day: 'week', week: 'month', month: 'day' };
+const UNITS = ['PCS', 'KG', 'G', 'L', 'ML', 'PACK'];
+const opt = (label, on, onClick) => ({ label, onClick, on: on ? 'on' : '' });
+// who a task is for: you alone = personal, you and others = shared, others only = assigned
+const assignWord = ids => !ids.includes('you') ? 'ASSIGNED' : ids.length > 1 ? 'SHARED' : 'PERSONAL';
+
+// people and sign-in
+const MEMBERS = [{ id: 'you', name: 'You', ini: 'AS' }, { id: 'meera', name: 'Meera', ini: 'MK' }, { id: 'kabir', name: 'Kabir', ini: 'KB' }, { id: 'riya', name: 'Riya', ini: 'RM' }, { id: 'arjun', name: 'Arjun', ini: 'AR' }];
+const ini = id => (MEMBERS.find(m => m.id === id) || {}).ini;
+const USERS = ['aarav@sharma.family', 'meera@sharma.family', 'kabir@sharma.family'];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// demo data
+// A list or note is personal (circle: null) or belongs to one circle, where everyone can see it.
+const CIRCLES = [
+  { id: 'sf', name: 'Sharma family', mono: 'SF', members: ['you', 'meera', 'kabir'] },
+  { id: 'fm', name: 'Flatmates', mono: 'FM', members: ['you', 'riya', 'arjun'] }
+];
+const LISTS = [
+  { id: 'daily', name: 'Daily tasks', type: 'tasks', builtin: true, allRepeat: true, circle: null, hue: 150 },
+  { id: 'shopping', name: 'Shopping list', type: 'shopping', builtin: true, circle: 'sf', hue: 60 },
+  { id: 'home', name: 'Home', type: 'tasks', circle: 'sf', hue: 250 },
+  { id: 'family', name: 'Family', type: 'tasks', circle: 'sf', hue: 300 },
+  { id: 'friends', name: 'Friends', type: 'tasks', circle: 'sf', hue: 340 },
+  { id: 'admin', name: 'Admin', type: 'tasks', circle: null, hue: 200 },
+  { id: 'flat', name: 'Flat chores', type: 'tasks', circle: 'fm', hue: 180 },
+  { id: 'flatshop', name: 'Flat groceries', type: 'shopping', circle: 'fm', hue: 100 }
+];
+const TASKS = [
+  { id: 't1', title: 'Morning run', list: 'daily', people: ['you'], rule: 'once', time: '06:30' },
+  { id: 't2', title: 'Read 20 pages', list: 'daily', people: ['you'], rule: 'once' },
+  { id: 't3', title: 'Feed the cat', list: 'home', people: ['kabir'], rule: 'daily', time: '08:00' },
+  { id: 't4', title: 'Pay electricity bill', list: 'home', people: ['you'], rule: 'monthly', doms: [26] },
+  { id: 't5', title: 'Water the plants', list: 'home', people: ['meera', 'kabir'], rule: 'weekly', days: [1, 3, 5, 6] },
+  { id: 't6', title: 'Call bank about card', list: 'admin', people: ['you'], rule: 'once', time: '11:00', sched: { lvl: 'day', at: '2026-10-26' } },
+  { id: 't7', title: 'Renew car insurance', list: 'admin', people: ['you'], rule: 'once', date: '2026-10-23' },
+  { id: 't8', title: 'Weekly review', list: 'admin', people: ['you'], rule: 'weekly', days: [0] },
+  { id: 't9', title: 'Book flights for December', list: 'friends', people: ['you', 'meera'], rule: 'once', sched: { lvl: 'week', at: '2026-10-26' } },
+  { id: 't10', title: 'Pick up dry cleaning', list: 'home', people: ['meera'], rule: 'once', date: '2026-10-26' },
+  { id: 't11', title: 'Finish science project', list: 'family', people: ['kabir'], rule: 'once', date: '2026-10-28' },
+  { id: 't12', title: 'Plan Diwali dinner menu', list: 'family', people: ['you', 'meera'], rule: 'once', sched: { lvl: 'month', at: '2026-10' } },
+  { id: 't13', title: 'Fix leaking tap', list: 'home', people: ['you'], rule: 'once' },
+  { id: 't14', title: 'Return library books', list: 'family', people: ['kabir'], rule: 'once', done: true },
+  { id: 't15', title: 'Buy birthday gift for Riya', list: 'friends', people: ['you'], rule: 'once', done: true },
+  { id: 't16', title: 'Clean out the garage', list: 'home', people: ['you', 'kabir'], rule: 'once', sched: { lvl: 'month', at: '2026-10' } },
+  { id: 'f1', title: 'Take out the recycling', list: 'flat', people: ['riya'], rule: 'weekly', days: [1, 4] },
+  { id: 'f2', title: 'Split the electricity bill', list: 'flat', people: ['you', 'arjun'], rule: 'once', sched: { lvl: 'day', at: '2026-10-26' } },
+  { id: 'f3', title: 'Deep-clean the kitchen', list: 'flat', people: ['arjun'], rule: 'once', sched: { lvl: 'week', at: '2026-10-26' } },
+  { id: 'f4', title: 'Renew the Wi-Fi plan', list: 'flat', people: ['you'], rule: 'once', date: '2026-10-29' }
+];
+// ticks on repeating tasks, per day: "taskId|date"
+const REP = { 't1|2026-10-26': true, 't3|2026-10-26': true, 't5|2026-10-26': true };
+const ITEMS = [
+  { id: 's1', list: 'shopping', title: 'Oat milk', n: 2, unit: 'PCS' }, { id: 's2', list: 'shopping', title: 'Basmati rice', n: 5, unit: 'KG' },
+  { id: 's3', list: 'shopping', title: 'Tomatoes', n: 1, unit: 'KG' }, { id: 's4', list: 'shopping', title: 'Coriander', n: 1, unit: 'PCS' },
+  { id: 's6', list: 'shopping', title: 'Toothpaste', n: 1, unit: 'PCS', done: true }, { id: 's5', list: 'shopping', title: 'Eggs', n: 12, unit: 'PCS', done: true },
+  { id: 's7', list: 'flatshop', title: 'Dish soap', n: 1, unit: 'PCS' }, { id: 's8', list: 'flatshop', title: 'Milk', n: 2, unit: 'L' }
+];
+const NOTES = [
+  { id: 'n1', title: 'Shillong in December', edited: 'EDITED 2H AGO', circle: 'sf', pinned: true, body: '## Plan\n- [x] Homestay near Laitlum\n- [ ] Cab from Guwahati airport\n- [ ] Ask Riya which dates work\n\nBudget around **₹40k** for four people. Carry _warm layers_, it drops to 4° at night.\n\n> Book before Nov 15, prices jump after.\n\n[Homestay link](https://example.com)' },
+  { id: 'n2', title: 'Bank & Wi-Fi details', edited: 'EDITED 3D AGO', circle: null, locked: true, body: '## Wi-Fi\n- Home: sharma_5G / \x60monsoon-2026\x60\n\n## Bank\n- Customer ID 4471 2290' },
+  { id: 'n3', title: 'Kabir birthday party', edited: 'EDITED 1W AGO', circle: 'sf', body: 'Theme: **space**. Cake from the bakery on Laitumkhrah.\n\n1. Invite list\n2. Return gifts\n3. Book the hall\n\n---\n\nHall Wi-Fi: \x60party-guest\x60' },
+  { id: 'n4', title: 'Flat house rules', edited: 'EDITED 5D AGO', circle: 'fm', body: '- Quiet after **11 pm**\n- Tell the group a day before guests stay over\n- Rent is split on the 1st' }
+];
+
+// markdown
+const INLINE = /(\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|\x60[^\x60]+\x60|\[[^\]]+\]\([^)\s]*\)|\*[^*\s][^*]*\*|\b_[^_\s][^_]*_\b)/g;
+const SEG = { fw: 'inherit', fs: 'inherit', deco: 'none', ff: 'inherit', fz: 'inherit', bg: 'transparent', pad: '0', color: 'inherit' };
+const BLOCK_PREFIX = /^(\s*(?:#{1,6}\s+|>\s?|[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+))/;
+const HR = /^\s*(-{3,}|\*{3,}|_{3,})\s*$/;
+const FENCE = /^\x60\x60\x60/;
+
+class Component extends DCLogic {
+  state = {
+    // shell
+    stage: 'app', authed: true, tab: 'today', drawer: false, toast: null, toastUndo: false, toastRetry: false,
+    // today
+    scope: 'person', taskShow: 'all', view: 'day', sel: TODAY, weekOpen: false, collapsed: {}, monthOpen: false, calY: 2026, calM: 9, calShift: 0, calOpacity: 1,
+    // data
+    circles: CIRCLES, lists: LISTS, tasks: TASKS, items: ITEMS, notes: NOTES, rep: REP,
+    // gestures
+    drag: null, hover: null, swipe: null, pullY: 0, syncing: false, expanded: null,
+    // lists
+    detail: null, menuOpen: false, addText: '', shopExp: null, boughtOpen: false, newQty: { n: 1, unit: 'PCS' }, newOpen: false, draft: null,
+    // add
+    add: null, picker: false,
+    // notes
+    note: null, noteEdit: false, noteMenu: false, notePw: '1234', notesUnlocked: false, pw: '', pwErr: '', pwSheet: null,
+    // sign-in
+    loginEmail: '', loginErr: '', checking: false, loginRetry: false,
+    // notifications
+    perm: 'unknown', permSheet: null, osPrompt: false, lock: false, notifs: [],
+    notifSheet: false, nset: { reminders: true, assigned: true, eod: true, eodTime: '21:00', mute: {} },
+    // prototype controls
+    offline: false, emptied: false
+  };
+  screenRef = React.createRef();
+  addRef = React.createRef();
+  taRef = React.createRef();
+
+  componentDidMount() {
+    this.mv = e => this.onMove(e); this.up = e => this.onUp(e);
+    window.addEventListener('pointermove', this.mv);
+    window.addEventListener('pointerup', this.up);
+    window.addEventListener('pointercancel', this.up);
+    this.tm = e => { if (this.state.drag || (this.sw && this.sw.active) || (this.pull && e.touches && e.touches[0] && e.touches[0].clientY > this.pull.y)) e.preventDefault(); };
+    window.addEventListener('touchmove', this.tm, { passive: false });
+    this.scrollLoop = setInterval(() => this.autoScroll(), 16);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('pointermove', this.mv);
+    window.removeEventListener('pointerup', this.up);
+    window.removeEventListener('pointercancel', this.up);
+    window.removeEventListener('touchmove', this.tm);
+    clearInterval(this.scrollLoop);
+    [this.lp, this.tt, this.spT, this.lgT, this.plt, this.syT].forEach(clearTimeout);
+  }
+  componentDidUpdate(pp, ps) {
+    if (this.state.add && !ps.add && this.addRef.current) setTimeout(() => this.addRef.current && this.addRef.current.focus(), 60);
+  }
+
+  // helpers
+  list(id) { return this.state.lists.find(l => l.id === id) || { hue: 250, name: '?', circle: null }; }
+  circle(id) { return id ? this.state.circles.find(c => c.id === id) : null; }
+  // who can see a circle's lists and notes; a personal list is just you
+  people(circleId) { const c = this.circle(circleId), ids = c ? c.members : ['you']; return MEMBERS.filter(m => ids.includes(m.id)); }
+  keepIn(ids, circleId) { const ok = this.people(circleId).map(m => m.id), p = ids.filter(x => ok.includes(x)); return p.length ? p : ['you']; }
+  forPick(ids, circleId, set) {
+    if (!circleId) return null;
+    return { hint: assignWord(ids), opts: this.people(circleId).map(m => {
+      const on = ids.includes(m.id);
+      return { ini: m.ini, on, onClick: () => { const nx = on ? ids.filter(x => x !== m.id) : [...ids, m.id]; if (nx.length) set(nx); } };
+    }) };
+  }
+  upd(id, p) { this.setState(s => ({ tasks: s.tasks.map(t => t.id === id ? { ...t, ...p } : t) })); }
+  snap() { const s = this.state; return { tasks: s.tasks, items: s.items, notes: s.notes, lists: s.lists, rep: s.rep }; }
+  remove(t) { const u = this.snap(); this.setState(st => ({ tasks: st.tasks.filter(x => x.id !== t.id), expanded: null })); this.showToast('Removed · ' + t.title, u); }
+  showToast(msg, undo, retry) {
+    clearTimeout(this.tt);
+    this.undoSnap = undo || null;
+    this.setState({ toast: msg, toastUndo: !!undo, toastRetry: !!retry });
+    this.tt = setTimeout(() => { this.undoSnap = null; this.setState({ toast: null, toastUndo: false, toastRetry: false }); }, undo || retry ? 5000 : 2400);
+  }
+  undo() { const u = this.undoSnap; if (!u) return; this.setState(u); this.showToast('Undone'); }
+  local(e) {
+    const el = this.screenRef.current, r = el.getBoundingClientRect(), k = r.width / el.offsetWidth || 1;
+    return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+  }
+
+  // gestures: swipe a task, long-press to drag, pull to sync, edge-swipe for the side menu
+  onScreenDown(e) {
+    this.g = { x: e.clientX, y: e.clientY, moved: false, lx: this.local(e).x };
+    const el = e.target.closest && e.target.closest('[data-pull]'), st = this.state;
+    const covered = st.syncing || st.stage !== 'app' || st.detail || st.note || st.add || st.picker || st.drawer || st.lock || st.newOpen || st.notifSheet;
+    this.pull = el && el.scrollTop <= 0 && !covered ? { x: e.clientX, y: e.clientY, on: false } : null;
+  }
+  onRowDown(t, from, e, mode) {
+    clearTimeout(this.lp);
+    const p = this.local(e);
+    this.listEl = e.currentTarget.closest('[data-list]');
+    this.lp = setTimeout(() => {
+      if (!this.g || this.g.moved) return;
+      this.setState({ drag: { id: t.id, from, y: p.y, mode: mode || 'person' }, hover: from });
+      if (navigator.vibrate) navigator.vibrate(10);
+    }, 300);
+  }
+  onSwipeDown(t, k, e) { this.sw = { id: t.id, k, x: e.clientX, y: e.clientY, active: false }; }
+  onMove(e) {
+    if (this.sw && this.state.drag) this.sw = null;
+    if (this.sw) {
+      const dx = e.clientX - this.sw.x, dy = e.clientY - this.sw.y;
+      if (!this.sw.active) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) this.sw.active = true;
+        else if (Math.abs(dy) > 10) this.sw = null;
+      }
+      if (this.sw && this.sw.active) this.setState({ swipe: { k: this.sw.k, dx: Math.max(-120, Math.min(150, dx)) } });
+    }
+    if (this.pull && !this.state.drag && !(this.sw && this.sw.active)) {
+      const dy = e.clientY - this.pull.y, dx = e.clientX - this.pull.x;
+      if (!this.pull.on) { if (dy > 8 && dy > Math.abs(dx)) this.pull.on = true; else if (dy < -4 || Math.abs(dx) > 10) this.pull = null; }
+      if (this.pull && this.pull.on) { clearTimeout(this.lp); this.sw = null; this.setState({ pullY: Math.max(0, Math.min(96, dy * 0.5)) }); }
+    }
+    if (!this.g) return;
+    if (!this.state.drag && Math.hypot(e.clientX - this.g.x, e.clientY - this.g.y) > 8) { this.g.moved = true; clearTimeout(this.lp); }
+    if (this.state.drag) {
+      const el = document.elementFromPoint(e.clientX, e.clientY), zone = el && el.closest && el.closest('[data-owner]');
+      this.setState({ drag: { ...this.state.drag, y: this.local(e).y }, hover: zone ? zone.getAttribute('data-owner') : null });
+    }
+  }
+  onUp(e) {
+    if (this.pull) {
+      const on = this.pull.on, ok = this.state.pullY >= 56;
+      this.pull = null;
+      if (ok) this.startSync(); else if (on) this.setState({ pullY: 0 });
+      if (on) { this.g = null; return; }
+    }
+    clearTimeout(this.lp);
+    if (this.sw) {
+      const sw = this.sw; this.sw = null;
+      if (sw.active) {
+        this.justSwiped = true; setTimeout(() => { this.justSwiped = false; }, 60);
+        const dx = this.state.swipe ? this.state.swipe.dx : 0, t = this.state.tasks.find(x => x.id === sw.id);
+        this.setState({ swipe: null });
+        const removable = t && sw.k.endsWith('|tasks') && this.rule(t) === 'once' && t.done;
+        if (t && dx > 70 && !removable) this.cycle(t); else if (t && dx < -70) removable ? this.remove(t) : this.clearSched(t);
+        this.g = null; return;
+      }
+    }
+    const g = this.g; this.g = null;
+    if (this.state.drag) return this.drop();
+    if (!g) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y, st = this.state;
+    if (st.monthOpen) { if (Math.abs(dx) > 50 && Math.abs(dy) < 80) this.shiftMonth(dx < 0 ? 1 : -1); return; }
+    if (st.stage !== 'app' || st.detail || st.note || st.newOpen || st.add || st.picker || st.pwSheet || st.notifSheet) return;
+    if ((st.drawer || g.lx <= 20) && Math.abs(dy) < 60) {
+      if (dx > 60 && !st.drawer) this.setState({ drawer: true });
+      else if (dx < -60 && st.drawer) this.setState({ drawer: false });
+    }
+  }
+  drop() {
+    const { id, from, mode } = this.state.drag, to = this.state.hover;
+    this.setState({ drag: null, hover: null });
+    if (mode === 'note') {
+      this.justDragged = true; setTimeout(() => { this.justDragged = false; }, 80);
+      if (to && to !== from && (to === 'pin' || to === 'unpin')) {
+        this.setState(st => ({ notes: st.notes.map(n => n.id === id ? { ...n, pinned: to === 'pin' } : n) }));
+        this.showToast(to === 'pin' ? 'Pinned to top' : 'Unpinned');
+      }
+      return;
+    }
+    const t = this.state.tasks.find(x => x.id === id), m = MEMBERS.find(x => x.id === to);
+    if (!t || !m || to === from) return;
+    const L = this.list(t.list), c = this.circle(L.circle);
+    if (!c) return this.showToast(L.name + ' is a personal list.');
+    if (!c.members.includes(to)) return this.showToast(m.name + " isn't in " + c.name + '.');
+    if (t.people.includes(to)) return this.showToast(m.name + ' is already on this task.');
+    this.upd(id, { people: t.people.map(p => p === from ? to : p) });
+    this.showToast('Reassigned to ' + m.name + ' · ' + t.title);
+  }
+  autoScroll() {
+    const d = this.state.drag; if (!d || !this.listEl) return;
+    const top = this.listEl.offsetTop, bot = top + this.listEl.clientHeight - 90;
+    if (d.y < top + 40) this.listEl.scrollTop -= 8;
+    else if (d.y > bot && d.y < bot + 30) this.listEl.scrollTop += 8;
+  }
+  startSync() {
+    this.setState({ syncing: true, pullY: 52 });
+    this.syT = setTimeout(() => {
+      this.setState({ syncing: false, pullY: 0 });
+      this.showToast(this.state.offline ? "CAN'T SYNC · YOU'RE OFFLINE" : 'Synced · up to date');
+    }, 1400);
+  }
+  shiftMonth(dir) {
+    this.setState({ calShift: -dir * 40, calOpacity: 0 });
+    setTimeout(() => {
+      this.setState(s => { let m = s.calM + dir, y = s.calY; if (m > 11) { m = 0; y++; } if (m < 0) { m = 11; y--; } return { calM: m, calY: y, calShift: dir * 40 }; });
+      setTimeout(() => this.setState({ calShift: 0, calOpacity: 1 }), 20);
+    }, 160);
+  }
+
+  // scheduling model: a task is either one-off (optional deadline) or repeats by rule
+  rule(t) { return this.list(t.list).allRepeat && t.rule === 'once' ? 'daily' : t.rule; }
+  level(t) {
+    if (t.sched) return t.sched.lvl;
+    if (!t.date) return 'none';
+    const tk = key(TODAY);
+    if (t.date <= tk) return 'day';
+    if (t.date <= key(add(monday(TODAY), 6))) return 'week';
+    return t.date.slice(0, 7) === tk.slice(0, 7) ? 'month' : 'none';
+  }
+  occurs(t, d) {
+    const r = this.rule(t);
+    return r === 'daily' || (r === 'weekly' && t.days.includes(d.getDay())) || (r === 'monthly' && (t.doms || []).includes(d.getDate()));
+  }
+  range(view, d) {
+    if (view === 'day') return [key(d), key(d), d];
+    if (view === 'week') { const m = monday(d); return [key(m), key(add(m, 6)), m]; }
+    const a = new Date(d.getFullYear(), d.getMonth(), 1);
+    return [key(a), key(new Date(d.getFullYear(), d.getMonth() + 1, 0)), a];
+  }
+  occDates(t, view, d) {
+    const [, b, start] = this.range(view, d), out = [];
+    for (let x = new Date(start); key(x) <= b; x = add(x, 1)) if (this.occurs(t, x)) out.push(key(x));
+    return out;
+  }
+  late(t) { const tk = key(TODAY); return this.rule(t) === 'once' && !t.done && ((t.date && t.date < tk) || (t.sched && t.sched.lvl === 'day' && t.sched.at < tk)); }
+  overdue(t, view, d) { const [a, b] = this.range(view, d), tk = key(TODAY); return tk >= a && tk <= b && this.late(t); }
+  inView(t, view, d) {
+    const [a, b] = this.range(view, d), r = this.rule(t);
+    if (r !== 'once') return view === 'day' ? this.occurs(t, d) : r === (view === 'week' ? 'weekly' : 'monthly');
+    if (this.overdue(t, view, d)) return true;
+    if (t.date && t.date >= a && t.date <= b) return true;
+    const s = t.sched; if (!s) return false;
+    if (s.lvl === 'day') return s.at >= a && s.at <= b;
+    if (s.lvl === 'week') return view !== 'day' && !(key(add(fromKey(s.at), 6)) < a || s.at > b);
+    return view === 'month' && s.at === a.slice(0, 7);
+  }
+  isDone(t, view, d) {
+    if (this.rule(t) === 'once') return !!t.done;
+    if (view === 'day') return !!this.state.rep[t.id + '|' + key(d)];
+    const occ = this.occDates(t, view, d);
+    return occ.length > 0 && occ.every(k => this.state.rep[t.id + '|' + k]);
+  }
+  toggle(t, view, d) {
+    if (this.rule(t) === 'once') return this.upd(t.id, { done: !t.done });
+    const occ = view === 'day' ? [key(d)] : this.occDates(t, view, d), rep = this.state.rep;
+    const k = t.id + '|' + (occ.find(x => !rep[t.id + '|' + x]) || occ[occ.length - 1]);
+    this.setState(s => ({ rep: { ...s.rep, [k]: !s.rep[k] } }));
+  }
+  cycle(t) {
+    if (this.rule(t) !== 'once') return this.showToast('Repeating tasks follow their rule. Swipe left to clear the repeat first.');
+    const lvl = NEXT[this.level(t)];
+    this.upd(t.id, { sched: { lvl, at: schedAt(lvl) }, date: null });
+    this.showToast(t.title + ' → ' + SCHED[lvl].toLowerCase());
+  }
+  clearSched(t) {
+    const rep = t.rule !== 'once';
+    if (!rep && !t.sched && !t.date) return this.showToast(this.list(t.list).allRepeat ? 'Tasks in ' + this.list(t.list).name + ' always repeat.' : 'Nothing to clear.');
+    const u = this.snap();
+    this.upd(t.id, { sched: null, date: null, rule: 'once' });
+    this.showToast((rep ? 'Repeat' : 'Deadline') + ' cleared · ' + t.title, u);
+  }
+  askPerm(p) { if (p && p.time && this.state.perm === 'unknown' && !this.state.permSheet) this.setState({ permSheet: { time: p.time } }); }
+  // shared by the task card and the add sheet
+  ruleChange(p) { return p.rule && p.rule !== 'once' ? { ...p, date: null, sched: null } : p; }
+  deadlineChange(p) { return p.clear ? { sched: null, date: null } : p.date ? { rule: 'once', sched: null, date: p.date } : { rule: 'once', date: null, sched: { lvl: p.lvl, at: schedAt(p.lvl) } }; }
+  ruleLabel(t) {
+    const r = this.rule(t), tm = t.time ? ' · ◔ ' + t.time : '';
+    if (r === 'daily') return '↻ DAILY' + tm;
+    if (r === 'weekly') return '↻ ' + t.days.map(i => DOW[i]).join(' · ') + tm;
+    if (r === 'monthly') return '↻ MONTHLY · ' + (t.doms || []).map(ord).join(', ') + tm;
+    return '';
+  }
+  fmt(k) { const d = fromKey(k); return DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()]; }
+
+  // one task row; ctx is "today-<member>", "tasks" or "list"
+  card(t, ctx, view, d, me) {
+    const s = this.state, l = this.list(t.list), r = this.rule(t), inToday = ctx.startsWith('today'), tk = key(TODAY);
+    const k = t.id + '|' + ctx, done = this.isDone(t, view, d), od = inToday ? this.overdue(t, view, d) : this.late(t);
+    const tm = t.time ? ' · ◔ ' + t.time : '';
+    let meta = '';
+    if (od) meta = 'OVERDUE · ' + Math.round((TODAY - fromKey(t.date || t.sched.at)) / 864e5) + 'D';
+    else if (r !== 'once') {
+      meta = this.ruleLabel(t);
+      if (inToday && view !== 'day') { const occ = this.occDates(t, view, d); meta += ' · ' + occ.filter(x => s.rep[t.id + '|' + x]).length + '/' + occ.length; }
+    } else if (t.date) meta = (t.date === tk ? 'DUE TODAY' : 'DUE ' + this.fmt(t.date)) + tm;
+    else if (t.sched) meta = '◷ ' + SCHED[t.sched.lvl] + tm;
+    const ppl = inToday ? t.people.filter(p => p !== me) : t.people;
+    const open = s.expanded === k, sw = s.swipe && s.swipe.k === k ? s.swipe.dx : 0;
+    return {
+      title: t.title, done, titleColor: done ? T.ink3 : T.ink, deco: done ? 'line-through' : 'none',
+      meta, metaColor: od ? T.red : T.ink2, tag: inToday ? (meta ? '· ' : '') + l.name.toUpperCase() : '', tagColor: hueText(l.hue),
+      hasWith: ppl.length > 0, withList: ppl.map(ini),
+      opacity: s.drag && s.drag.id === t.id && s.drag.from === me ? 0.3 : 1,
+      dx: sw, tr: sw ? 'none' : 'transform .2s',
+      swBg: sw > 0 ? T.ink : sw < 0 ? T.wash : 'transparent', swColor: sw > 0 ? T.sheet : T.ink,
+      swL: sw > 0 ? (r === 'once' ? '→ ' + SCHED[NEXT[this.level(t)]] : '↻ REPEATS') : '',
+      swR: sw < 0 ? (ctx === 'tasks' && r === 'once' && t.done ? 'REMOVE ✕' : r !== 'once' ? 'CLEAR REPEAT ✕' : 'CLEAR DEADLINE ✕') : '',
+      open,
+      onDown: e => { this.onSwipeDown(t, k, e); if (inToday) this.onRowDown(t, me, e); },
+      onTap: () => { if (!this.justSwiped) this.setState({ expanded: open ? null : k }); },
+      onToggle: e => { e.stopPropagation(); if (!this.justSwiped) this.toggle(t, view, d); },
+      rule: r, days: t.days || [], doms: t.doms || [], time: t.time || '', date: t.date || '',
+      schedLvl: t.sched ? t.sched.lvl : '', todayKey: tk, forcedRepeat: !!l.allRepeat,
+      forPick: this.forPick(t.people, l.circle, ids => this.upd(t.id, { people: ids })),
+      circleTag: inToday && s.scope !== 'circle' && l.circle ? this.circle(l.circle).mono : '',
+      onRename: v => this.upd(t.id, { title: v }),
+      onSetRule: p => { this.askPerm(p); this.upd(t.id, this.ruleChange(p)); },
+      onSetDeadline: p => { this.askPerm(p); this.upd(t.id, this.deadlineChange(p)); },
+      onDelete: () => { const u = this.snap(); this.setState(st => ({ tasks: st.tasks.filter(x => x.id !== t.id), expanded: null })); this.showToast('Deleted · ' + t.title, u); },
+      _od: od
+    };
+  }
+
+  // markdown: rendered runs for viewing, dimmed syntax for editing
+  inline(text) {
+    const out = [];
+    String(text).split(INLINE).forEach((p, i) => {
+      if (!p) return;
+      if (i % 2 === 0) return out.push({ ...SEG, text: p });
+      let m;
+      if (/^(\*\*|__)/.test(p)) out.push({ ...SEG, fw: '600', text: p.slice(2, -2) });
+      else if (p.startsWith('~~')) out.push({ ...SEG, deco: 'line-through', text: p.slice(2, -2) });
+      else if (p[0] === '\x60') out.push({ ...SEG, ff: T.mono, fz: '.86em', bg: T.chip, pad: '1px 4px', text: p.slice(1, -1) });
+      else if ((m = p.match(/^\[([^\]]+)\]\(([^)]*)\)$/))) out.push({ ...SEG, deco: 'underline', color: T.link, text: m[1] });
+      else out.push({ ...SEG, fs: 'italic', text: p.slice(1, -1) });
+    });
+    return out.length ? out : [{ ...SEG, text: '' }];
+  }
+  mdSegs(body) {
+    const out = [];
+    const push = (text, color) => { if (!text) return; const l = out[out.length - 1]; if (l && l.color === color) l.text += text; else out.push({ text, color }); };
+    if (!body) return [{ text: 'Start writing. Markdown works.', color: T.mute }];
+    const inl = t => t.split(INLINE).forEach((p, i) => {
+      if (!p) return; if (i % 2 === 0) return push(p, T.ink); let m;
+      if (/^(\*\*|__|~~)/.test(p)) { push(p.slice(0, 2), T.mute); push(p.slice(2, -2), T.ink); push(p.slice(-2), T.mute); }
+      else if (p[0] === '\x60') { push('\x60', T.mute); push(p.slice(1, -1), T.ink); push('\x60', T.mute); }
+      else if ((m = p.match(/^\[([^\]]+)\](\(.*\))$/))) { push('[', T.mute); push(m[1], T.ink); push(']' + m[2], T.mute); }
+      else { push(p[0], T.mute); push(p.slice(1, -1), T.ink); push(p.slice(-1), T.mute); }
+    });
+    let fence = false;
+    body.split('\n').forEach((line, i, all) => {
+      let m;
+      if (FENCE.test(line)) { push(line, T.mute); fence = !fence; }
+      else if (fence) push(line, T.ink);
+      else if (HR.test(line)) push(line, T.mute);
+      else if ((m = line.match(BLOCK_PREFIX))) { push(m[1], T.mute); inl(line.slice(m[1].length)); }
+      else inl(line);
+      if (i < all.length - 1) push('\n', T.ink);
+    });
+    push('​', T.ink);
+    return out;
+  }
+  blocks(body, onToggleLine) {
+    const L = (body || '').split('\n'), out = []; let i = 0, para = null;
+    const flush = () => { if (para) { out.push({ p: true, segs: this.inline(para.join(' ')) }); para = null; } };
+    while (i < L.length) {
+      const line = L[i]; let m;
+      if (FENCE.test(line)) { flush(); const buf = []; i++; while (i < L.length && !FENCE.test(L[i])) buf.push(L[i++]); i++; out.push({ code: true, text: buf.join('\n') }); continue; }
+      if (!line.trim()) { flush(); i++; continue; }
+      if (HR.test(line)) { flush(); out.push({ hr: true }); }
+      else if ((m = line.match(/^(#{1,6})\s+(.*)$/))) { flush(); out.push({ ['h' + Math.min(3, m[1].length)]: true, segs: this.inline(m[2]) }); }
+      else if ((m = line.match(/^>\s?(.*)$/))) { flush(); out.push({ quote: true, segs: this.inline(m[1]) }); }
+      else if ((m = line.match(/^\s*[-*+]\s+\[( |x|X)\]\s+(.*)$/))) {
+        flush(); const done = m[1] !== ' ', idx = i;
+        out.push({ chk: true, done, segs: this.inline(m[2]), color: done ? T.ink3 : T.ink, deco: done ? 'line-through' : 'none', onToggle: () => onToggleLine(idx) });
+      }
+      else if ((m = line.match(/^\s*[-*+]\s+(.*)$/))) { flush(); out.push({ li: true, segs: this.inline(m[1]) }); }
+      else if ((m = line.match(/^\s*(\d+)[.)]\s+(.*)$/))) { flush(); out.push({ ol: true, num: m[1], segs: this.inline(m[2]) }); }
+      else (para = para || []).push(line.trim());
+      i++;
+    }
+    flush();
+    return out;
+  }
+  // markdown toolbar
+  applyMd(kind) {
+    const ta = this.taRef.current, n = this.state.notes.find(x => x.id === this.state.note);
+    if (!ta || !n) return;
+    const v = n.body, a = ta.selectionStart, b = ta.selectionEnd, sel = v.slice(a, b);
+    let nv = v, s1 = a, s2 = b;
+    const wrap = (pre, post, ph) => { const t = sel || ph; nv = v.slice(0, a) + pre + t + post + v.slice(b); s1 = a + pre.length; s2 = s1 + t.length; };
+    const lines = fn => { const ls = v.lastIndexOf('\n', a - 1) + 1; let le = v.indexOf('\n', b > a && v[b - 1] === '\n' ? b - 1 : b); if (le < 0) le = v.length; const o = fn(v.slice(ls, le).split('\n')).join('\n'); nv = v.slice(0, ls) + o + v.slice(le); s1 = s2 = ls + o.length; };
+    const strip = l => l.replace(/^(#{1,6}\s+|>\s?|\s*[-*+]\s+\[[ xX]\]\s+|\s*[-*+]\s+|\s*\d+[.)]\s+)/, '');
+    const toggle = (test, make) => blk => { const ne = blk.filter(l => l.trim()); if (!ne.length) return blk.map((l, i) => make('', i)); const all = ne.every(test); let k = 0; return blk.map(l => !l.trim() ? l : all ? strip(l) : make(strip(l), k++)); };
+    switch (kind) {
+      case 'bold': wrap('**', '**', 'bold'); break;
+      case 'italic': wrap('_', '_', 'italic'); break;
+      case 'strike': wrap('~~', '~~', 'text'); break;
+      case 'code': if (sel.includes('\n')) wrap('\x60\x60\x60\n', '\n\x60\x60\x60', 'code'); else wrap('\x60', '\x60', 'code'); break;
+      case 'link': wrap('[', '](https://)', 'link'); break;
+      case 'hr': { const pre = a === 0 || v[a - 1] === '\n' ? (a > 1 && v[a - 2] !== '\n' ? '\n' : '') : '\n\n'; const ins = pre + '---\n'; nv = v.slice(0, a) + ins + v.slice(b); s1 = s2 = a + ins.length; break; }
+      case 'heading': lines(blk => { const m = (blk[0].match(/^(#{1,3})\s/) || [])[1] || ''; const nx = m === '' ? '# ' : m === '#' ? '## ' : m === '##' ? '### ' : ''; if (!blk.some(l => l.trim())) return [nx]; return blk.map(l => l.trim() ? nx + l.replace(/^#{1,6}\s+/, '') : l); }); break;
+      case 'ul': lines(toggle(l => /^\s*[-*+]\s+(?!\[[ xX]\])/.test(l), l => '- ' + l)); break;
+      case 'ol': lines(toggle(l => /^\s*\d+[.)]\s+/.test(l), (l, i) => (i + 1) + '. ' + l)); break;
+      case 'check': lines(toggle(l => /^\s*[-*+]\s+\[[ xX]\]\s+/.test(l), l => '- [ ] ' + l)); break;
+      case 'quote': lines(toggle(l => /^>\s?/.test(l), l => '> ' + l)); break;
+    }
+    this.setState(st => ({ notes: st.notes.map(x => x.id === n.id ? { ...x, body: nv, edited: 'EDITED JUST NOW' } : x) }), () => { ta.focus(); ta.setSelectionRange(s1, s2); });
+  }
+
+  // notes
+  newNote() {
+    const id = 'n' + Date.now();
+    this.setState(st => ({ notes: [{ id, title: '', body: '', edited: 'JUST NOW', circle: null, pinned: false }, ...st.notes], note: id, noteEdit: true, noteMenu: false, picker: false, tab: 'notes', drawer: false }));
+  }
+  finalizeNote(id, saving) {
+    const n = this.state.notes.find(x => x.id === id); if (!n) return;
+    if (!n.title.trim() && !n.body.trim()) {
+      this.setState(st => ({ notes: st.notes.filter(x => x.id !== id), note: saving ? null : st.note }));
+      if (saving) this.showToast('Empty note discarded');
+      return;
+    }
+    if (!n.title.trim()) {
+      const max = Math.max(0, ...this.state.notes.map(x => +(((x.title || '').match(/^Untitled note #(\d+)$/) || [])[1] || 0)));
+      this.setState(st => ({ notes: st.notes.map(x => x.id === id ? { ...x, title: 'Untitled note #' + (max + 1) } : x) }));
+    }
+  }
+  unlockNotes() {
+    if (this.state.pw && this.state.pw === this.state.notePw) this.setState({ notesUnlocked: true, pw: '', pwErr: '' });
+    else this.setState({ pwErr: this.state.pw ? 'WRONG PASSWORD' : 'ENTER YOUR PASSWORD' });
+  }
+  lockNow() { this.setState({ notesUnlocked: false }); this.showToast('Locked notes secured'); }
+
+  // adding
+  openAdd(type) {
+    this.setState({ picker: false, add: { type, title: '', list: null, rule: 'once', days: [], doms: [], time: '', date: '', sched: null, people: ['you'], more: false, qty: 1, unit: 'PCS' } });
+  }
+  saveAdd() {
+    const a = this.state.add; if (!a || !a.title.trim() || !a.list) return;
+    const id = (a.type === 'item' ? 's' : 't') + Date.now(), title = a.title.trim();
+    if (a.type === 'item') this.setState(s => ({ items: [...s.items, { id, list: a.list, title, n: a.qty, unit: a.unit }], add: null }));
+    else this.setState(s => ({ tasks: [...s.tasks, { id, title, list: a.list, people: a.people.length ? a.people : ['you'], rule: a.rule, days: a.days, doms: a.doms, time: a.time, date: a.date || null, sched: a.sched }], add: null }));
+    this.showToast('Added to ' + this.list(a.list).name + ' · ' + title);
+  }
+
+  // opening the app
+  startSplash() {
+    clearTimeout(this.spT);
+    this.setState({ stage: 'splash', drawer: false });
+    this.spT = setTimeout(() => this.setState(st => ({ stage: st.authed ? 'app' : 'login', tab: 'today' })), 2200);
+  }
+  submitLogin() {
+    const em = this.state.loginEmail.trim().toLowerCase();
+    if (this.state.checking) return;
+    if (!em) return this.setState({ loginErr: 'ENTER YOUR EMAIL' });
+    if (!EMAIL_RE.test(em)) return this.setState({ loginErr: 'ENTER A VALID EMAIL' });
+    this.setState({ checking: true, loginErr: '' });
+    this.lgT = setTimeout(() => {
+      if (this.state.offline) return this.setState({ checking: false, loginRetry: true, loginErr: "CAN'T CONNECT · CHECK YOUR INTERNET AND TRY AGAIN" });
+      if (!USERS.includes(em)) return this.setState({ checking: false, loginRetry: false, loginErr: "THIS EMAIL ISN'T SET UP · CHECK WITH YOUR ADMIN" });
+      this.setState({ checking: false, loginRetry: false, authed: true, stage: 'app', tab: 'today', drawer: false, loginEmail: '' });
+    }, 900);
+  }
+  logOut() {
+    clearTimeout(this.spT);
+    this.setState({ authed: false, stage: 'login', drawer: false, tab: 'today', detail: null, note: null, add: null, picker: false, loginEmail: '', loginErr: '' });
+  }
+
+  // notifications
+  showNotifs() {
+    this.setState(st => ({
+      tasks: st.tasks.map(t => t.id === 't10' ? { ...t, people: ['you'], done: false } : t.id === 't6' ? { ...t, done: false } : t),
+      notifs: [{ id: 'rem', task: 't6' }, { id: 'asg', task: 't10' }, { id: 'eod' }],
+      lock: true, drawer: false, permSheet: null, osPrompt: false
+    }));
+  }
+  openFromNotif(id) {
+    this.setState({ lock: false, stage: 'app', authed: true, tab: 'today', scope: 'person', view: 'day', sel: TODAY, drawer: false, detail: null, note: null, add: null, picker: false,
+      expanded: id ? id + '|today-you' : null, collapsed: {} });
+  }
+  notif(n) {
+    const s = this.state, drop = () => this.setState(st => ({ notifs: st.notifs.filter(x => x.id !== n.id) }));
+    if (n.id === 'eod') {
+      const mine = s.tasks.filter(t => t.people.includes('you') && this.inView(t, 'day', TODAY));
+      const left = mine.filter(t => !this.isDone(t, 'day', TODAY)), done = mine.length - left.length;
+      const names = left.slice(0, 2).map(t => t.title).join(', ') + (left.length > 2 ? ' and ' + (left.length - 2) + ' more' : '');
+      return { when: '21:00', title: 'Today: ' + done + ' done' + (left.length ? ', ' + left.length + ' left' : ''),
+        body: left.length ? 'Still open: ' + names + '.' : 'Everything done. Nice.', hasActions: false, onOpen: () => this.openFromNotif(null) };
+    }
+    const t = s.tasks.find(x => x.id === n.task) || { title: '', list: '' }, where = this.list(t.list).name;
+    if (n.id === 'asg') return { when: '18:42', title: 'Meera gave you a task', body: t.title + ' · ' + where, hasActions: false, onOpen: () => this.openFromNotif(t.id) };
+    return { when: n.snoozed ? '12:00' : '11:00', title: t.title, body: n.snoozed ? 'Snoozed · back at 12:00' : (t.time || '') + ' · ' + where, hasActions: !n.snoozed,
+      onOpen: () => this.openFromNotif(t.id),
+      onDone: () => { this.upd(t.id, { done: true }); drop(); this.showToast('Done · ' + t.title); },
+      onSnooze: () => this.setState(st => ({ notifs: st.notifs.map(x => x.id === n.id ? { ...x, snoozed: true } : x) })) };
+  }
+
+  renderVals() {
+    const s = this.state, d = s.sel, v = s.view, isTodaySel = same(d, TODAY);
+    const period = { day: 'today', week: 'this week', month: 'this month' }[v];
+
+    // Today
+    const vis = s.tasks.filter(t => this.inView(t, v, d)), byPerson = s.scope === 'person';
+    const circlePeople = MEMBERS.filter(m => m.id === 'you' || s.circles.some(c => c.members.includes(m.id)));
+    const kpis = [['day', isTodaySel ? 'TODAY' : DOW[d.getDay()] + ' ' + d.getDate()], ['week', 'THIS WEEK'], ['month', MONTH_FULL[d.getMonth()].toUpperCase()]].map(([vv, label], i) => {
+      const mine = s.tasks.filter(t => t.people.includes('you') && this.inView(t, vv, d)), on = v === vv;
+      return { label, done: mine.filter(t => this.isDone(t, vv, d)).length, total: mine.length,
+        bl: i ? '1px solid ' + T.rule : 'none', sh: on ? 'inset 0 2px 0 ' + T.ink : 'none',
+        color: on ? T.ink : T.ink2, labelColor: on ? T.ink : T.ink3,
+        onClick: e => { e.stopPropagation(); this.setState({ view: vv }); } };
+    });
+    // one person's tasks within a section; collapse state is per section and person
+    const group = (sec, m, tasks, gi) => {
+      const cards = tasks.filter(t => t.people.includes(m.id)).map(t => this.card(t, 'today-' + m.id, v, d, m.id))
+        .sort((a, b) => (a.done - b.done) || (b._od - a._od));
+      const ck = sec + ':' + m.id, left = cards.filter(c => !c.done).length, me = m.id === 'you', target = s.drag && s.hover === m.id, shut = !!s.collapsed[ck];
+      return { hasHead: true, owner: m.id, name: m.name, ini: m.ini, mt: gi ? '18px' : '0', cards,
+        open: !shut, chev: shut ? '▸' : '▾',
+        onToggle: () => this.setState(st => ({ collapsed: { ...st.collapsed, [ck]: !st.collapsed[ck] } })),
+        leftLabel: cards.length ? (left ? left + ' LEFT' : 'ALL DONE') + (shut ? ' · ' + cards.length + ' ITEMS' : '') : '',
+        dropBg: target ? T.sheet : 'transparent', dropOutline: target ? '1px dashed ' + T.ink : 'none',
+        meEmpty: me && !s.drag && !cards.length, allDone: me && cards.length > 0 && !left, empty: !cards.length && !(me && !s.drag),
+        periodWord: period, emptyText: s.drag ? 'DROP HERE TO ASSIGN TO ' + m.name.toUpperCase() : 'NOTHING ' + period.toUpperCase() + '.' };
+    };
+    // By person: you, then everyone you share a circle with; a shared task shows under each of its people.
+    // By circle: Personal, then each circle as one list; cards carry the other people's avatars.
+    const flat = (id, mt) => { const cards = vis.filter(t => (this.list(t.list).circle || null) === id).map(t => this.card(t, 'today-c-' + (id || 'p'), v, d, 'you'))
+      .sort((a, b) => (a.done - b.done) || (b._od - a._od));
+      return { hasHead: false, owner: id || 'personal', mt, cards, open: true, dropBg: 'transparent', dropOutline: 'none', empty: !cards.length, emptyText: 'NOTHING ' + period.toUpperCase() + '.' }; };
+    const sections = byPerson
+      ? [{ hasHead: false, groups: circlePeople.map((m, gi) => group('person', m, vis, gi)) }]
+      : [{ id: null, title: 'PERSONAL', mono: '' }, ...s.circles.map(c => ({ id: c.id, title: c.name.toUpperCase(), mono: c.mono }))].map((c, i) => ({
+          hasHead: true, title: c.title, mono: c.mono, hasMono: !!c.mono, mt: i ? '26px' : '14px', groups: [flat(c.id, '0')] }));
+    const mon = monday(d);
+    const weekDays = Array.from({ length: 7 }, (_, i) => {
+      const x = add(mon, i), sel = same(x, d);
+      return { dow: DOW[x.getDay()], num: x.getDate(), bg: sel ? T.ink : 'transparent', color: sel ? T.sheet : T.ink,
+        dot: s.tasks.some(t => this.inView(t, 'day', x)) ? (sel ? T.sheet : T.ink3) : 'transparent',
+        onClick: () => this.setState({ sel: x, view: 'day' }) };
+    });
+    const jan1 = new Date(d.getFullYear(), 0, 1);
+    const weekNo = Math.ceil(((d - jan1) / 864e5 + ((jan1.getDay() + 6) % 7) + 1) / 7);
+    const sunday = add(mon, 6);
+    const dateLabel = v === 'day' ? DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()]
+      : v === 'week' ? 'WEEK ' + weekNo + ' · ' + mon.getDate() + ' ' + MON[mon.getMonth()] + ' – ' + sunday.getDate() + ' ' + MON[sunday.getMonth()]
+      : MONTH_FULL[d.getMonth()].toUpperCase() + ' ' + d.getFullYear();
+    const calStart = monday(new Date(s.calY, s.calM, 1));
+    const calCells = Array.from({ length: 42 }, (_, i) => {
+      const x = add(calStart, i), sel = same(x, d), inM = x.getMonth() === s.calM;
+      const hues = inM ? [...new Set(s.tasks.filter(t => this.rule(t) !== 'daily' && this.inView(t, 'day', x)).map(t => this.list(t.list).hue))].slice(0, 3) : [];
+      return { num: x.getDate(), bg: sel ? T.ink : 'transparent', color: sel ? T.sheet : inM ? T.ink : T.mute,
+        todayLine: '1.5px solid ' + (same(x, TODAY) && !sel ? T.ink : 'transparent'),
+        dots: hues.map(h => sel ? T.sheet : hueFill(h)),
+        onClick: () => this.setState({ sel: x, monthOpen: false, weekOpen: true, view: 'day' }) };
+    });
+
+    // Tasks
+    const isComp = t => this.rule(t) === 'once' && t.done;
+    const taskLists = s.lists.filter(l => l.type === 'tasks'), comp = s.tasks.filter(isComp);
+    const showAll = s.taskShow === 'all';
+    const taskBlocks = taskLists.map(l => {
+      const open = s.tasks.filter(t => t.list === l.id && !isComp(t)), done = showAll ? s.tasks.filter(t => t.list === l.id && isComp(t)) : [], rows = [...open, ...done];
+      return rows.length && { mt: '14px', chip: hueFill(l.hue), name: l.name.toUpperCase(), mono: l.circle ? this.circle(l.circle).mono : '', hasMono: !!l.circle,
+        nameColor: open.length ? T.ink : T.ink3, count: done.length ? open.length + '/' + rows.length : rows.length, cards: rows.map(t => this.card(t, 'tasks', 'day', TODAY, null)).sort((a, b) => a.done - b.done) };
+    }).filter(Boolean);
+    if (taskBlocks.length) taskBlocks[0].mt = '6px';
+
+    // Lists
+    const section = (id, title, mono) => ({ title, mono, hasMono: !!mono, people: id ? this.people(id).map(m => m.ini) : [], lists: s.lists.filter(l => (l.circle || null) === id) });
+    const listSections = [section(null, 'PERSONAL', ''), ...s.circles.map(c => section(c.id, c.name.toUpperCase(), c.mono))].filter(x => x.lists.length).map((x, i) => ({ ...x, mt: i ? '26px' : '6px',
+      lists: x.lists.map(l => {
+        const n = l.type === 'tasks' ? s.tasks.filter(t => t.list === l.id && !isComp(t)).length : s.items.filter(it => it.list === l.id && !it.done).length;
+        return { name: l.name, chip: hueFill(l.hue),
+          sub: (l.type === 'tasks' ? n + ' OPEN' : n + ' TO BUY') + (l.builtin ? ' · BUILT-IN' : '') + (l.allRepeat ? ' · ↻ DAILY' : ''),
+          onClick: () => this.setState({ detail: l.id, menuOpen: false, addText: '', shopExp: null, boughtOpen: false }) };
+      }) }));
+    const curList = s.detail && this.list(s.detail);
+    const addToList = () => {
+      const text = s.addText.trim(); if (!text) return;
+      if (curList.type === 'shopping') this.setState(st => ({ items: [...st.items, { id: 's' + Date.now(), list: curList.id, title: text, n: Math.max(1, +st.newQty.n || 1), unit: st.newQty.unit }], addText: '', newQty: { n: 1, unit: 'PCS' }, shopExp: null }));
+      else this.setState(st => ({ tasks: [...st.tasks, { id: 't' + Date.now(), title: text, list: curList.id, people: ['you'], rule: 'once' }], addText: '' }));
+    };
+    const qtyLabel = (n, u) => { n = +n || 1; return u === 'PCS' ? (n > 1 ? '×' + n : '') : n + ' ' + u; };
+    const digits = e => { const x = e.target.value.replace(/\D/g, '').slice(0, 4); return x === '' ? '' : +x; };
+    let dt = {};
+    if (curList) {
+      const l = curList, lc = this.circle(l.circle), who = lc ? ' · ' + lc.name.toUpperCase() : ' · PERSONAL';
+      const base = { name: l.name, chip: hueFill(l.hue), isTasks: l.type === 'tasks', isShop: l.type === 'shopping', isDefault: !!l.builtin, delColor: l.builtin ? T.mute : T.red };
+      if (base.isShop) {
+        const its = s.items.filter(i => i.list === l.id).sort((a, b) => !!a.done - !!b.done), bought = its.filter(i => i.done).length;
+        const setItem = (id, p) => this.setState(st => ({ items: st.items.map(x => x.id === id ? { ...x, ...p(x) } : x) }));
+        const setNew = p => this.setState(st => ({ newQty: { ...st.newQty, ...p(st.newQty) } }));
+        const nl = qtyLabel(s.newQty.n, s.newQty.unit);
+        dt = { ...base, isEmpty: !its.length, sub: (its.length - bought) + ' TO BUY' + who, clearLabel: 'Clear bought items',
+          boughtCount: bought, boughtSign: s.boughtOpen ? '−' : '+', toggleBought: () => this.setState({ boughtOpen: !s.boughtOpen }),
+          newOpen: s.shopExp === 'new', rowAdd: !!s.addText.trim() && s.shopExp !== 'new',
+          newQtyLabel: nl || 'QTY', newQtyColor: nl ? T.ink : T.ink3,
+          newQtyTap: () => this.setState({ shopExp: s.shopExp === 'new' ? null : 'new' }),
+          newQty: { n: s.newQty.n,
+            onDown: () => setNew(q => ({ n: Math.max(1, (+q.n || 1) - 1) })), onUp: () => setNew(q => ({ n: (+q.n || 0) + 1 })), onN: e => { const n = digits(e); setNew(() => ({ n })); },
+            units: UNITS.map(u => opt(u, s.newQty.unit === u, () => setNew(() => ({ unit: u })))), onAdd: s.addText.trim() ? addToList : null },
+          shopRows: its.map((i, idx) => {
+            const open = s.shopExp === i.id, lab = qtyLabel(i.n, i.unit);
+            return { title: i.title, done: !!i.done, firstBought: i.done && idx === its.length - bought, show: !i.done || s.boughtOpen,
+              titleColor: i.done ? T.ink3 : T.ink, deco: i.done ? 'line-through' : 'none',
+              qty: lab || 'QTY', qtyColor: lab ? (i.done ? T.ink3 : T.ink) : T.mute, qtyLine: open ? T.ink : T.mute, open,
+              onToggle: () => this.setState(st => ({ items: st.items.map(x => x.id === i.id ? { ...x, done: !x.done } : x), shopExp: null })),
+              onQty: () => this.setState({ shopExp: open ? null : i.id }),
+              q: { n: i.n,
+                onDown: () => setItem(i.id, x => ({ n: Math.max(1, (+x.n || 1) - 1) })), onUp: () => setItem(i.id, x => ({ n: (+x.n || 0) + 1 })), onN: e => { const n = digits(e); setItem(i.id, () => ({ n })); },
+                units: UNITS.map(u => opt(u, i.unit === u, () => setItem(i.id, () => ({ unit: u })))),
+                onRemove: () => this.setState(st => ({ items: st.items.filter(x => x.id !== i.id), shopExp: null })),
+                onDone: () => { if (!(+i.n >= 1)) setItem(i.id, () => ({ n: 1 })); this.setState({ shopExp: null }); } } };
+          }) };
+      } else {
+        const ts = s.tasks.filter(t => t.list === l.id);
+        dt = { ...base, isEmpty: !ts.length, cards: ts.map(t => this.card(t, 'list', 'day', TODAY, null)).sort((a, b) => a.done - b.done), clearLabel: 'Clear completed',
+          sub: ts.length + ' TASKS' + who + (l.allRepeat ? ' · ALL REPEAT DAILY' : '') };
+      }
+    }
+
+    // New / edit list
+    const dr = s.draft || { hue: HUES[0], name: '', type: 'tasks', circle: null, entries: [], entry: '' };
+    // Personal, or one of your circles: used by the list sheet and the note menu
+    const circleOpts = (cur, set) => [{ id: null, label: 'Personal', mono: '' }, ...s.circles.map(c => ({ id: c.id, label: c.name, mono: c.mono }))]
+      .map(o => ({ label: o.label, mono: o.mono, hasMono: !!o.mono, on: (cur || null) === o.id ? 'on' : '', onClick: () => set(o.id) }));
+    const setDraft = p => this.setState(st => ({ draft: { ...st.draft, ...p } }));
+    const addEntry = () => { if (dr.entry.trim()) setDraft({ entries: [...dr.entries, dr.entry.trim()], entry: '' }); };
+    const freeHue = () => { const used = new Set(s.lists.map(l => l.hue)), pool = HUES.filter(h => !used.has(h)), from = pool.length ? pool : HUES; return from[Math.floor(Math.random() * from.length)]; };
+    const createList = () => {
+      const name = dr.name.trim() || 'Untitled', dc = this.circle(dr.circle);
+      if (dr.editId) {
+        this.setState(st => ({ newOpen: false,
+          lists: st.lists.map(l => l.id === dr.editId ? { ...l, name, hue: dr.hue, circle: dr.circle } : l),
+          tasks: st.tasks.map(t => t.list === dr.editId ? { ...t, people: this.keepIn(t.people, dr.circle) } : t) }));
+        return this.showToast(name + ' updated · ' + (dc ? 'in ' + dc.name : 'personal'));
+      }
+      const lid = 'l' + Date.now(), entries = [...dr.entries, ...(dr.entry.trim() ? [dr.entry.trim()] : [])], now = Date.now();
+      this.setState(st => ({ newOpen: false, lists: [...st.lists, { id: lid, name, type: dr.type, circle: dr.circle, hue: dr.hue }],
+        tasks: dr.type === 'tasks' ? [...st.tasks, ...entries.map((title, i) => ({ id: 't' + now + i, title, list: lid, people: ['you'], rule: 'once' }))] : st.tasks,
+        items: dr.type === 'shopping' ? [...st.items, ...entries.map((title, i) => ({ id: 's' + now + i, list: lid, title, n: 1, unit: 'PCS' }))] : st.items }));
+      this.showToast(name + ' created');
+    };
+
+    // Notes
+    const nDrag = !!(s.drag && s.drag.mode === 'note');
+    const excerptOf = b => {
+      const ln = (b || '').split('\n').find(x => x.trim() && !/^#/.test(x) && !FENCE.test(x) && !HR.test(x)) || '';
+      return ln.replace(/^(\s*[-*+]\s+(\[[ xX]\]\s+)?|\s*\d+[.)]\s+|>\s?)/, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_~\x60]/g, '');
+    };
+    // a circle note is visible to the whole circle
+    const others = n => n.circle ? this.people(n.circle).map(m => m.ini) : [], mono = n => n.circle ? this.circle(n.circle).mono : '';
+    const noteRow = (n, i) => ({
+      title: n.title || 'Untitled note', excerpt: n.locked ? '**** **** ***** ****' : excerptOf(n.body),
+      edited: n.edited, locked: !!n.locked, pinned: !!n.pinned, pinColor: hueFill(HUES[i % HUES.length]), others: others(n), circle: mono(n),
+      opacity: nDrag && s.drag.id === n.id ? 0.3 : 1,
+      onDown: e => this.onRowDown({ id: n.id }, n.pinned ? 'pin' : 'unpin', e, 'note'),
+      onClick: () => { if (!this.justDragged) this.setState({ note: n.id, noteEdit: false, noteMenu: false, pw: '', pwErr: '' }); } });
+    const pinnedRows = s.notes.filter(n => n.pinned).map(noteRow), otherRows = s.notes.filter(n => !n.pinned).map(noteRow);
+    const curNote = s.note && s.notes.find(n => n.id === s.note);
+    const updNote = p => this.setState(st => ({ notes: st.notes.map(n => n.id === st.note ? { ...n, ...p, edited: 'EDITED JUST NOW' } : n) }));
+    let nt = { blocks: [], others: [] };
+    if (curNote) {
+      const readable = !curNote.locked || s.notesUnlocked;
+      nt = { title: curNote.title || 'Untitled note', titleVal: curNote.title, body: curNote.body, edited: curNote.edited, locked: !!curNote.locked, others: others(curNote), circle: mono(curNote),
+        blocks: this.blocks(curNote.body, idx => { const L = curNote.body.split('\n'); L[idx] = L[idx].replace(/\[( |x|X)\]/, m => m === '[ ]' ? '[x]' : '[ ]'); updNote({ body: L.join('\n') }); }),
+        readable, showLock: !readable, viewing: readable && !s.noteEdit, editing: readable && s.noteEdit,
+        editLabel: s.noteEdit ? 'SAVE' : 'EDIT', editBg: s.noteEdit ? T.ink : 'transparent', editColor: s.noteEdit ? T.sheet : T.ink,
+        lockLabel: curNote.locked ? 'Remove lock' : 'Lock with password' };
+    }
+    const tools = [['H', 'heading'], ['B', 'bold', '700'], ['I', 'italic', '500', 'italic'], ['S', 'strike', '500', 'normal', 'line-through'], ['•', 'ul'], ['1.', 'ol'], ['[ ]', 'check'], ['>', 'quote'], ['<>', 'code'], ['↗', 'link'], ['—', 'hr']]
+      .map(([label, k, fw, fs, deco]) => ({ label, fw: fw || '500', fs: fs || 'normal', deco: deco || 'none', onDown: e => e.preventDefault(), onClick: () => this.applyMd(k) }));
+    const pwS = s.pwSheet || {};
+    const setPw = p => this.setState(st => ({ pwSheet: { ...st.pwSheet, ...p, err: '' } }));
+
+    // Add sheet
+    const A = s.add, setA = p => this.setState(st => ({ add: { ...st.add, ...(typeof p === 'function' ? p(st.add) : p) } }));
+    let ad = {};
+    if (A) {
+      const L = A.list && this.list(A.list), ok = !!(A.title.trim() && A.list);
+      const eff = L && L.allRepeat && A.rule === 'once' ? 'daily' : A.rule, fp = L ? this.forPick(A.people, L.circle, ids => setA({ people: ids })) : null;
+      const when = eff !== 'once' ? this.ruleLabel({ ...A, list: A.list || '', rule: eff }) : A.date ? 'DUE ' + this.fmt(A.date) + (A.time ? ' · ' + A.time : '') : A.sched ? '◷ ' + SCHED[A.sched.lvl] + (A.time ? ' · ' + A.time : '') : 'NO DEADLINE';
+      ad = {
+        heading: A.type === 'item' ? 'NEW SHOPPING ITEM' : 'NEW TASK', ph: A.type === 'item' ? 'What do you need?' : "What's next?",
+        title: A.title, isTask: A.type === 'task', isItem: A.type === 'item', listHint: A.list ? '' : 'PICK ONE',
+        listGroups: [{ id: null, name: 'PERSONAL', mono: '' }, ...CIRCLES.map(c => ({ id: c.id, name: c.name.toUpperCase(), mono: c.mono }))]
+          .map(g => ({ title: g.name, mono: g.mono, hasMono: !!g.mono,
+            lists: s.lists.filter(l => (l.circle || null) === g.id && l.type === (A.type === 'item' ? 'shopping' : 'tasks')).map(l => ({ name: l.name, chip: hueFill(l.hue), on: A.list === l.id ? 'on' : '',
+              onClick: () => setA(a => ({ list: l.id, people: this.keepIn(a.people, l.circle) })) })) }))
+          .filter(g => g.lists.length),
+        forPick: fp, showFor: A.type === 'task' && !!fp,
+        qty: { label: 'QUANTITY', n: A.qty, onDown: () => setA(a => ({ qty: Math.max(1, a.qty - 1) })), onUp: () => setA(a => ({ qty: a.qty + 1 })),
+          units: UNITS.map(u => opt(u, A.unit === u, () => setA({ unit: u }))) },
+        more: A.more, moreCaret: A.more ? '−' : '+', moreLine: A.more ? 'transparent' : T.rule,
+        summary: when + ' · ' + assignWord(A.people),
+        card: { panelOnly: true, open: true, bg: T.sheet, title: A.title,
+          rule: A.rule, days: A.days, doms: A.doms, time: A.time, date: A.date, schedLvl: A.sched ? A.sched.lvl : '', todayKey: key(TODAY),
+          forcedRepeat: !!(L && L.allRepeat),
+          onSetRule: p => { this.askPerm(p); setA(this.ruleChange(p)); },
+          onSetDeadline: p => { this.askPerm(p); setA(this.deadlineChange(p)); } },
+        saveBg: ok ? T.ink : T.mute, saveCursor: ok ? 'pointer' : 'default',
+        saveLabel: !A.title.trim() ? 'Add a title' : !A.list ? 'Pick a list' : 'Add to ' + L.name
+      };
+    }
+
+    // Drag
+    const dragged = s.drag && (nDrag ? s.notes : s.tasks).find(x => x.id === s.drag.id);
+    const dropBar = !s.drag ? [] : nDrag
+      ? [['pin', 'Pin to top', hueFill(HUES[0])], ['unpin', 'Unpin', T.line]].map(([id, name, dot]) => ({ id, name, dot, isZone: true, ...this.dropStyle(s.hover === id) }))
+      : this.people(dragged ? this.list(dragged.list).circle : null).map(m => ({ id: m.id, name: m.name, ini: m.ini, isPerson: true, ...this.dropStyle(s.hover === m.id) }));
+    const hovered = s.hover && MEMBERS.find(m => m.id === s.hover);
+
+    // Prototype controls
+    const toggleEmpty = () => {
+      if (s.emptied) return this.setState({ ...this.emptySnap, emptied: false });
+      this.emptySnap = this.snap();
+      this.setState({ tasks: [], items: [], notes: [], emptied: true, stage: 'app', authed: true, tab: 'today', view: 'day', sel: TODAY, detail: null, note: null, add: null, lock: false, drawer: false });
+    };
+    const controls = [
+      ['REOPEN APP', 'Plays the splash, then opens Today, or sign-in if you are logged out.', () => this.startSplash()],
+      ['LOG OUT', 'Goes to sign-in. Demo email: aarav@sharma.family.', () => this.logOut()],
+      ['LOCK NOTES', 'Re-locks locked notes. Demo password: 1234.', () => this.lockNow()],
+      ['SHOW NOTIFICATIONS', 'Lock screen with a task reminder, a task from Meera and the end-of-day summary. Try Done, Snooze, or tap one.', () => this.showNotifs()],
+      ['ASK FOR NOTIFICATIONS', 'Shows the ask you get the first time you give a task a time. Allow, or say no to see the "off" state.', () => this.setState({ perm: 'unknown', permSheet: { time: '06:30' }, lock: false, drawer: false })],
+      [s.emptied ? 'RESTORE DEMO DATA' : 'EMPTY ACCOUNT', 'Clears tasks, shopping items and notes to show the empty states.', toggleEmpty],
+      [s.offline ? 'GO ONLINE' : 'GO OFFLINE', "Shows the offline strip, and the can't-connect state on sign-in.", () => this.setState({ offline: !s.offline })],
+      ['FAIL A SAVE', 'Shows the save-failed message with Retry.', () => { this.setState({ lock: false }); this.showToast("COULDN'T SAVE · Pick up dry cleaning", null, true); }]
+    ].map(([label, note, onClick]) => ({ label, note, onClick }));
+
+    const setN = p => this.setState(st => ({ nset: { ...st.nset, ...p } }));
+    const tc = t => s.tab === t ? T.ink : T.ink3;
+    const go = tab => () => this.setState({ tab, drawer: false });
+    return {
+      controls, screenRef: this.screenRef, onScreenDown: e => this.onScreenDown(e), noMenu: e => e.preventDefault(), offline: s.offline,
+
+      // tabs
+      isToday: s.tab === 'today', isTasks: s.tab === 'tasks', isLists: s.tab === 'lists', isNotes: s.tab === 'notes',
+      tabToday: () => this.setState({ tab: 'today' }), tabTasks: go('tasks'), tabLists: go('lists'), tabNotes: go('notes'),
+      tcToday: tc('today'), tcTasks: tc('tasks'), tcLists: tc('lists'), tcNotes: tc('notes'),
+      todayTabLabel: v === 'day' ? 'TODAY' : v.toUpperCase(),
+      pull: { show: s.pullY > 0 || s.syncing, y: s.pullY, syncing: s.syncing, dragging: !!(this.pull && this.pull.on) },
+
+      // Today
+      dateLabel, caret: s.weekOpen ? '▴' : '▾', notToday: !isTodaySel,
+      goToday: () => this.setState({ sel: TODAY }), toggleWeek: () => this.setState({ weekOpen: !s.weekOpen }),
+      weekOpen: s.weekOpen, weekDays, weekLabel: 'WEEK ' + weekNo, kpis, sections,
+      scope: s.scope, onScope: e => this.setState({ scope: e.target.value }),
+      scopeOpts: [['person', 'Person'], ['circle', 'Circle']].map(([val, label]) => ({ val, label })),
+      openMonth: () => this.setState({ monthOpen: true, calY: d.getFullYear(), calM: d.getMonth() }),
+      monthOpen: s.monthOpen, closeMonth: () => this.setState({ monthOpen: false }),
+      goTodayFromMonth: () => this.setState({ sel: TODAY, calY: TODAY.getFullYear(), calM: TODAY.getMonth() }),
+      calM: s.calM, calY: s.calY, calCells, calShift: s.calShift, calOpacity: s.calOpacity,
+      monthOpts: MONTH_FULL.map((label, i) => ({ v: i, label })), yearOpts: [2024, 2025, 2026, 2027, 2028, 2029, 2030],
+      onMonthSel: e => this.setState({ calM: +e.target.value }), onYearSel: e => this.setState({ calY: +e.target.value }),
+
+      // Tasks
+      taskShow: s.taskShow, onTaskShow: e => this.setState({ taskShow: e.target.value }), taskShowOpts: [['all', 'All'], ['open', 'Open']].map(([val, label]) => ({ val, label })),
+      canClear: showAll && comp.length > 0, compCount: comp.length,
+      taskBlocks, tasksEmpty: !taskBlocks.length,
+      addFirstTask: () => this.openAdd('task'),
+      clearCompleted: () => { const u = this.snap(); this.setState(st => ({ tasks: st.tasks.filter(t => !isComp(t)) })); this.showToast('Cleared ' + comp.length + ' completed', u); },
+
+      // Lists
+      listCount: s.lists.length, listSections,
+      detailOpen: !!curList, dt, closeDetail: () => this.setState({ detail: null, menuOpen: false }),
+      menuOpen: s.menuOpen, menuBorder: s.menuOpen ? T.ink : T.rule, toggleMenu: () => this.setState({ menuOpen: !s.menuOpen }),
+      clearList: () => {
+        const u = this.snap();
+        if (curList.type === 'shopping') this.setState(st => ({ items: st.items.filter(i => !(i.list === curList.id && i.done)), menuOpen: false }));
+        else this.setState(st => ({ tasks: st.tasks.filter(t => !(t.list === curList.id && isComp(t))), menuOpen: false }));
+        this.showToast('Cleared', u);
+      },
+      deleteList: () => {
+        if (curList.builtin) return;
+        const u = this.snap();
+        this.setState(st => ({ lists: st.lists.filter(l => l.id !== curList.id), tasks: st.tasks.filter(t => t.list !== curList.id), detail: null, menuOpen: false }));
+        this.showToast('Deleted ' + curList.name, u);
+      },
+      editList: () => this.setState({ menuOpen: false, newOpen: true, draft: { editId: curList.id, hue: curList.hue, name: curList.name, type: curList.type, circle: curList.circle || null, entries: [], entry: '' } }),
+      addText: s.addText, hasAddText: !!s.addText.trim(), addToList,
+      onAddText: e => { const val = e.target.value; this.setState(st => ({ addText: val, shopExp: curList && curList.type === 'shopping' && val.trim() && st.shopExp == null ? 'new' : st.shopExp })); },
+      onAddKey: e => { if (e.key === 'Enter') addToList(); },
+
+      // New / edit list
+      newOpen: s.newOpen, closeNew: () => this.setState({ newOpen: false }),
+      openNew: () => this.setState({ newOpen: true, draft: { hue: freeHue(), name: '', type: 'tasks', circle: null, entries: [], entry: '' } }),
+      draftIsEdit: !!dr.editId, draftIsNew: !dr.editId, draftCta: dr.editId ? 'Save changes' : 'Create list', createList,
+      draftChip: hueFill(dr.hue), draftName: dr.name, onDraftName: e => setDraft({ name: e.target.value }),
+      draftNamePh: dr.type === 'shopping' ? 'List name, e.g. Pharmacy' : 'List name, e.g. Diet',
+      typeOpts: [['tasks', 'TASKS'], ['shopping', 'SHOPPING']].map(([val, label]) => ({ label, on: dr.type === val, onClick: () => setDraft({ type: val }) })),
+      draftEntries: dr.entries.map((text, i) => ({ text, onRemove: () => setDraft({ entries: dr.entries.filter((_, j) => j !== i) }) })),
+      draftEntry: dr.entry, onDraftEntry: e => setDraft({ entry: e.target.value }), onDraftEntryKey: e => { if (e.key === 'Enter') addEntry(); },
+      hasDraftEntry: !!dr.entry.trim(), addDraftEntry: addEntry, draftEntryPh: dr.type === 'shopping' ? 'Add item' : 'Add task',
+      draftCount: dr.entries.length ? dr.entries.length + (dr.type === 'shopping' ? ' ITEMS' : ' TASKS') : '',
+      draftCircles: circleOpts(dr.circle, id => setDraft({ circle: id })),
+
+      // Notes
+      noteCount: s.notes.length, hasNotes: s.notes.length > 0, noNotes: !s.notes.length, newNote: () => this.newNote(),
+      pinnedRows, otherRows, nDrag, zoneGap: nDrag ? '6px' : '0', showPinSlot: nDrag && !pinnedRows.length,
+      pinZoneBg: nDrag ? (s.hover === 'pin' ? T.pinHover : T.pinWash) : 'transparent',
+      unpinZoneBg: nDrag ? (s.hover === 'unpin' ? T.unpinHover : T.unpinWash) : 'transparent',
+      pinSlotBorder: s.hover === 'pin' ? T.pinInk : T.pinSlot,
+      canLockNow: s.notesUnlocked && s.notes.some(n => n.locked), lockNow: () => this.lockNow(),
+      noteOpen: !!curNote, nt, noteMenu: s.noteMenu, taRef: this.taRef, tools,
+      noteCircles: curNote ? circleOpts(curNote.circle, id => updNote({ circle: id })) : [],
+      mdSegs: curNote && s.noteEdit ? this.mdSegs(curNote.body) : [],
+      closeNote: () => { this.finalizeNote(curNote.id); this.setState({ note: null, noteEdit: false, noteMenu: false }); },
+      toggleNoteEdit: () => { if (s.noteEdit) { this.finalizeNote(curNote.id, true); this.setState({ noteEdit: false }); } else this.setState({ noteEdit: true, noteMenu: false }); },
+      toggleNoteMenu: () => this.setState({ noteMenu: !s.noteMenu }),
+      onNoteTitle: e => updNote({ title: e.target.value }), onNoteBody: e => updNote({ body: e.target.value }),
+      pw: s.pw, pwErr: s.pwErr, onPw: e => this.setState({ pw: e.target.value, pwErr: '' }),
+      unlock: () => this.unlockNotes(), onPwKey: e => { if (e.key === 'Enter') this.unlockNotes(); },
+      toggleLock: () => {
+        if (curNote.locked) { updNote({ locked: false }); this.setState({ noteMenu: false }); return this.showToast('Lock removed'); }
+        if (!s.notePw) return this.setState({ noteMenu: false, pwSheet: { mode: 'lock', a: '', b: '', c: '', err: '' } });
+        updNote({ locked: true }); this.setState({ noteMenu: false, notesUnlocked: true }); this.showToast('Locked · stays open until you close the app');
+      },
+      deleteNote: () => { const u = this.snap(); this.setState(st => ({ notes: st.notes.filter(n => n.id !== st.note), note: null, noteMenu: false })); this.showToast('Note deleted', u); },
+
+      // Notes password
+      openPwChange: () => this.setState({ drawer: false, pwSheet: { mode: 'change', a: '', b: '', c: '', err: '' } }),
+      pwSheetOpen: !!s.pwSheet, closePwSheet: () => this.setState({ pwSheet: null }),
+      pwA: pwS.a || '', pwB: pwS.b || '', pwC: pwS.c || '', pwSheetErr: pwS.err || '',
+      pwNeedCurrent: pwS.mode === 'change' && !!s.notePw, pwCta: pwS.mode === 'change' ? 'Save password' : 'Lock note',
+      onPwA: e => setPw({ a: e.target.value }), onPwB: e => setPw({ b: e.target.value }), onPwC: e => setPw({ c: e.target.value }),
+      setPassword: () => {
+        const err = m => this.setState(st => ({ pwSheet: { ...st.pwSheet, err: m } }));
+        if (pwS.mode === 'change' && s.notePw && pwS.c !== s.notePw) return err('CURRENT PASSWORD IS WRONG');
+        if ((pwS.a || '').length < 4) return err('AT LEAST 4 CHARACTERS');
+        if (pwS.a !== pwS.b) return err("PASSWORDS DON'T MATCH");
+        if (pwS.mode === 'lock') { this.setState(st => ({ notePw: pwS.a, notesUnlocked: true, pwSheet: null, notes: st.notes.map(n => n.id === st.note ? { ...n, locked: true } : n) })); this.showToast('Password set · note locked'); }
+        else { this.setState({ notePw: pwS.a, pwSheet: null }); this.showToast('Notes password saved'); }
+      },
+
+      // + and the add sheet
+      plusBg: s.picker ? T.ink2 : T.ink, plusRot: s.picker ? '45deg' : '0deg',
+      plusDown: () => { clearTimeout(this.plt); this.plLong = false; this.plt = setTimeout(() => { this.plLong = true; this.setState({ picker: true }); if (navigator.vibrate) navigator.vibrate(10); }, 380); },
+      plusUp: () => clearTimeout(this.plt),
+      plusClick: () => { if (this.plLong) { this.plLong = false; return; } if (s.picker) return this.setState({ picker: false }); this.openAdd('task'); },
+      pickerOpen: s.picker, closePicker: () => this.setState({ picker: false }),
+      pickTypes: [['□', 'Task', () => this.openAdd('task')], ['○', 'Shopping item', () => this.openAdd('item')], ['✎', 'Note', () => this.newNote()]].map(([icon, label, onClick]) => ({ icon, label, onClick })),
+      addOpen: !!A, ad, addRef: this.addRef, closeAdd: () => this.setState({ add: null }), saveAdd: () => this.saveAdd(),
+      onAddTitle: e => setA({ title: e.target.value }), onAddTitleKey: e => { if (e.key === 'Enter') this.saveAdd(); },
+      toggleMore: () => setA(a => ({ more: !a.more })),
+
+      // Drag
+      dragging: !!s.drag, dropBar,
+      dropTitle: nDrag ? 'DROP TO PIN OR UNPIN' : 'DROP ON A PERSON TO REASSIGN',
+      ghostTop: s.drag ? s.drag.y - 30 : 0, ghostTitle: dragged ? dragged.title || 'Untitled note' : '',
+      ghostHint: s.hover === 'pin' ? 'DROP → PIN TO TOP' : s.hover === 'unpin' ? 'DROP → UNPIN' : nDrag ? 'DRAG TO PIN' : hovered ? 'DROP → ' + hovered.name.toUpperCase() : 'DRAG ONTO A PERSON',
+
+      // Toast
+      toast: s.toast, toastUndo: s.toastUndo, toastRetry: s.toastRetry, doUndo: () => this.undo(),
+      doRetry: () => this.showToast('Saved'),
+
+      // Side menu
+      drawerX: s.drawer ? '0' : '-102%', scrimOpacity: s.drawer ? 1 : 0, scrimEvents: s.drawer ? 'auto' : 'none', closeDrawer: () => this.setState({ drawer: false }),
+      circleBlocks: s.circles.map(c => ({ name: c.name, mono: c.mono,
+        members: this.people(c.id).map(m => ({ ini: m.ini, name: m.id === 'you' ? 'Aarav (you)' : m.name, tone: m.id === 'you' ? 'ink' : 'grey' })) })),
+      openNotifs: () => this.setState({ drawer: false, notifSheet: true }),
+      notifOff: s.perm === 'off', logOut: () => this.logOut(),
+
+      // Notifications
+      nsOpen: s.notifSheet, closeNs: () => this.setState({ notifSheet: false }),
+      nsMain: [['reminders', 'Task reminders', 'AT THE TIME SET ON A TASK'], ['assigned', 'Assigned to me', 'WHEN SOMEONE GIVES YOU A TASK'], ['eod', 'End-of-day summary', "WHAT GOT DONE, AND WHAT'S LEFT"]]
+        .map(([k, label, sub]) => ({ label, sub, on: !!s.nset[k], toggle: () => setN({ [k]: !s.nset[k] }) })),
+      nsEod: s.nset.eod, nsTime: s.nset.eodTime, onNsTime: e => setN({ eodTime: e.target.value || '21:00' }),
+      nsCircles: s.circles.map(c => ({ label: 'Mute ' + c.name, sub: 'NOTHING FROM THIS CIRCLE', mono: c.mono, on: !!s.nset.mute[c.id],
+        toggle: () => setN({ mute: { ...s.nset.mute, [c.id]: !s.nset.mute[c.id] } }) })),
+      permOpen: !!s.permSheet && !s.osPrompt, permTitle: 'Want a reminder at ' + (s.permSheet ? s.permSheet.time : '') + '?',
+      permYes: () => this.setState({ osPrompt: true }), permLater: () => this.setState({ permSheet: null, perm: 'off' }),
+      osPromptOpen: s.osPrompt,
+      osAllow: () => { this.setState({ osPrompt: false, permSheet: null, perm: 'on' }); this.showToast('Reminders on'); },
+      osDeny: () => this.setState({ osPrompt: false, permSheet: null, perm: 'off' }),
+      lockOpen: s.lock, closeLock: () => this.setState({ lock: false }), notifs: s.notifs.map(n => this.notif(n)), noNotifs: !s.notifs.length,
+
+      // Splash and sign-in
+      showSplash: s.stage === 'splash', showLogin: s.stage === 'login',
+      loginEmail: s.loginEmail, loginErr: s.loginErr, loginChecking: s.checking, loginIdle: !s.checking,
+      loginLine: s.loginErr ? T.red : T.ink, loginBg: s.loginEmail.trim() ? T.ink : T.ink3, loginCta: s.loginRetry ? 'Try again' : 'Continue',
+      onLoginEmail: e => this.setState({ loginEmail: e.target.value, loginErr: '' }),
+      onLoginKey: e => { if (e.key === 'Enter') this.submitLogin(); },
+      submitLogin: () => this.submitLogin()
+    };
+  }
+  dropStyle(on) { return { bg: on ? T.ink : T.paper, color: on ? T.sheet : T.ink, border: on ? T.ink : T.rule }; }
+}
+</script>
+</body>
+</html>

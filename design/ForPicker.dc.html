@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For picker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<div class="row" style="gap:16px">
+<span class="lbl" style="width:52px;flex:none">FOR</span>
+<div style="display:flex;gap:6px"><sc-for list="{{ opts }}" as="a" hint-placeholder-count="3"><span onClick="{{ a.onClick }}" style="width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:1px solid {{ a.border }};background:{{ a.bg }};color:{{ a.color }};font:500 9px/26px var(--mono);text-align:center;cursor:pointer" role="button" tabIndex="0">{{ a.ini }}</span></sc-for></div>
+<span class="lbl" style="letter-spacing:0">{{ hint }}</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":260,"height":28},"f":{"editor":null,"tsType":"object"}}'>
+// Who a task is for: the people in its list's circle. Includes you and others = SHARED, others only = ASSIGNED.
+class Component extends DCLogic {
+  renderVals() {
+    const f = this.props.f || { opts: [], hint: '' };
+    return { hint: f.hint || '', opts: (f.opts || []).map(a => ({ ini: a.ini, onClick: a.onClick,
+      bg: a.on ? 'var(--ink)' : 'transparent', color: a.on ? 'var(--sheet)' : 'var(--ink3)', border: a.on ? 'var(--ink)' : 'var(--line)' })) };
+  }
+}
+</script>
+</body>
+</html>

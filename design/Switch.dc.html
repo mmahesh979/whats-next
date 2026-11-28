@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<span onClick="{{ toggle }}" style="display:block;position:relative;flex:none;width:32px;height:18px;box-sizing:border-box;border:1px solid var(--ink);background:{{ bg }};cursor:pointer" role="button" tabIndex="0"><span style="position:absolute;top:2px;left:{{ x }}px;width:12px;height:12px;background:{{ knob }};transition:left .15s"></span></span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":32,"height":18},"on":{"editor":"boolean","default":true},"toggle":{"editor":null}}'>
+// Square on/off switch in the Ledger style.
+class Component extends DCLogic {
+  renderVals() {
+    const on = !!this.props.on;
+    return { toggle: this.props.toggle, bg: on ? 'var(--ink)' : 'var(--sheet)', knob: on ? 'var(--sheet)' : 'var(--ink)', x: on ? 16 : 2 };
+  }
+}
+</script>
+</body>
+</html>

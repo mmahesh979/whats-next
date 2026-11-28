@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<svg viewBox="0 0 64 64" width="{{ size }}" height="{{ size }}" style="display:block;overflow:visible;flex:none;color:{{ color }}"><rect class="{{ a }}" x="9.5" y="31.5" width="19" height="19" style="fill:currentColor;stroke:currentColor;stroke-width:5"></rect><rect class="{{ b }}" x="35.5" y="13.5" width="19" height="19" style="fill:transparent;stroke:currentColor;stroke-width:5"></rect></svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":120,"height":120},"size":{"editor":"int","default":64},"tone":{"editor":"enum","options":["ink","white","grey"],"default":"ink"},"animated":{"editor":"boolean","default":false}}'>
+const TONES = { ink: 'var(--ink)', white: 'var(--sheet)', grey: 'var(--mute)' };
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, on = !!p.animated;
+    return { size: +(p.size ?? 64), color: TONES[p.tone] || TONES.ink, a: on ? 'wn-a' : '', b: on ? 'wn-b' : '' };
+  }
+}
+</script>
+</body>
+</html>

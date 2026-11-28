@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design language</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"><style>body{margin:0;background:var(--page);font-family:var(--sans);color:var(--ink)}a{color:var(--ink)}a:hover{color:var(--ink2)}.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{max-width:100%;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}.dv-next{margin:22px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.5)}</style></helmet>
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Logo: Now / next</span></div>
+<p style="max-width:860px;margin:0 0 24px;font:13px/1.55 system-ui,sans-serif;color:#3a4048">Two equal squares: a filled one for what you're doing now and an outlined one, a step up and to the right, for what comes next. Black and white only. While the app loads, the squares swap places, so the next one becomes the current one. This is the splash and every loading state.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="mark">
+<div class="dv-olabel"><a class="dv-oid" href="#mark">C</a>Mark, lockup and app icon</div>
+<div class="dv-card" style="width:520px;border-radius:2px;display:flex;flex-direction:column">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
+<div style="height:240px;background:var(--sheet);display:flex;align-items:center;justify-content:center;border-right:1px solid var(--rule)"><dc-import name="Mark" size="120" hint-size="120px,120px"></dc-import></div>
+<div style="height:240px;background:var(--ink);display:flex;align-items:center;justify-content:center"><dc-import name="Mark" size="120" tone="white" hint-size="120px,120px"></dc-import></div>
+</div>
+<div style="padding:22px 24px;display:flex;align-items:center;gap:14px;border-top:1px solid var(--rule);background:var(--paper)"><dc-import name="Mark" size="40" hint-size="40px,40px"></dc-import><span style="font:500 30px/1 var(--serif);letter-spacing:-.01em;color:var(--ink)">What's next</span></div>
+<div style="padding:18px 24px;display:flex;align-items:flex-end;gap:22px;border-top:1px solid var(--rule)">
+<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div style="width:72px;height:72px;border-radius:16px;background:var(--ink);display:flex;align-items:center;justify-content:center"><dc-import name="Mark" size="46" tone="white" hint-size="46px,46px"></dc-import></div><span style="font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink3)">ICON</span></div>
+<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div style="width:40px;height:40px;border-radius:9px;background:var(--ink);display:flex;align-items:center;justify-content:center"><dc-import name="Mark" size="26" tone="white" hint-size="26px,26px"></dc-import></div><span style="font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink3)">40</span></div>
+<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div style="width:20px;height:20px"><dc-import name="Mark" size="20" hint-size="20px,20px"></dc-import></div><span style="font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink3)">20</span></div>
+<div style="flex:1;font:400 12.5px/1.55 system-ui,sans-serif;color:#3a4048">Squares are 24 units on a 64 grid with a 5-unit stroke, offset 26 across and 18 up. Square corners, matching the task check.</div>
+</div>
+</div>
+</div>
+
+<div class="dv-opt" id="loading">
+<div class="dv-olabel"><a class="dv-oid" href="#loading">C</a>Splash and loading</div>
+<div class="dv-card" style="border-radius:2px;padding:28px;display:flex;gap:28px;align-items:flex-start;background:var(--sheet)">
+<div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+<div style="width:220px;height:456px;background:var(--paper);border:1px solid var(--line);border-radius:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(17,20,24,.10)"><dc-import name="Mark" size="64" animated="{{ true }}" hint-size="64px,64px"></dc-import></div>
+<span style="font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink3)">SPLASH · PAPER #F5F7F9</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+<div style="width:220px;height:456px;background:var(--rule);border:1px solid var(--line);border-radius:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(17,20,24,.10)"><dc-import name="Mark" size="64" animated="{{ true }}" hint-size="64px,64px"></dc-import></div>
+<span style="font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink3)">SPLASH · RULE #DDE2E8</span></div>
+<div style="display:flex;flex-direction:column;gap:18px;width:200px">
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink3)">INLINE LOADER · 20</span><div style="display:flex;align-items:center;gap:12px;height:52px;background:var(--ink);justify-content:center"><span style="filter:invert(1)"><dc-import name="Mark" size="20" animated="{{ true }}" hint-size="20px,20px"></dc-import></span></div></div>
+<div style="font:400 12.5px/1.55 system-ui,sans-serif;color:#3a4048">One swap takes 0.9s with an ease-in-out, and the squares hold briefly at each end. The filled square empties as it moves up and the outlined one fills as it comes down. The v2 splash uses Rule.</div>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+<section class="dv-turn" id="t2">
+<div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Design language: Ledger</span></div>
+<p style="max-width:860px;margin:0 0 24px;font:13px/1.55 system-ui,sans-serif;color:#3a4048">Light-first, cool grey-blue neutrals, black as the accent. Paper-like and editorial, but crisp. Black does the work and colour is only a signal. Tasks use square checks and shopping items round ones, so the two never look alike.</p>
+<div class="dv-card" style="width:1080px;border-radius:2px;background:var(--paper);display:grid;grid-template-columns:minmax(0,1fr) 375px;gap:48px;padding:44px">
+<div style="display:flex;flex-direction:column;gap:36px">
+<div><div style="font:500 11px var(--mono);letter-spacing:.1em;color:var(--ink3)">01 · COLOUR</div>
+<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:14px;border:1px solid var(--rule)">
+<div style="height:96px;background:var(--paper);padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font:400 10px var(--mono);color:var(--ink2);border-right:1px solid var(--rule)">Paper<br>#F5F7F9</div>
+<div style="height:96px;background:var(--sheet);padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font:400 10px var(--mono);color:var(--ink2);border-right:1px solid var(--rule)">Sheet<br>#FFFFFF</div>
+<div style="height:96px;background:var(--rule);padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font:400 10px var(--mono);color:var(--ink2)">Rule<br>#DDE2E8</div>
+<div style="height:96px;background:var(--ink3);padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font:400 10px var(--mono);color:#fff">Ink 3<br>#8A929C</div>
+<div style="height:96px;background:var(--ink2);padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font:400 10px var(--mono);color:#fff">Ink 2<br>#4A525C</div>
+<div style="height:96px;background:var(--ink);padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font:400 10px var(--mono);color:#fff">Ink / Accent<br>#111418</div>
+</div>
+<div style="display:flex;gap:18px;margin-top:12px;font:400 11px var(--mono);color:var(--ink2)">
+<div style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:oklch(0.58 0.12 250)"></span>Shared</div>
+<div style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:oklch(0.58 0.12 25)"></span>Overdue</div>
+<div style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:oklch(0.58 0.12 150)"></span>Done</div>
+<span style="color:var(--ink3)">signals only, never fills</span>
+</div></div>
+
+<div><div style="font:500 11px var(--mono);letter-spacing:.1em;color:var(--ink3)">02 · TYPE</div>
+<div style="margin-top:14px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--rule);padding-top:14px">
+<div style="display:flex;align-items:baseline;gap:20px"><span style="width:96px;flex:none;font:400 10px var(--mono);color:var(--ink3)">Display 34/38</span><span style="font:500 34px/38px var(--serif);letter-spacing:-.01em">What's next, Aarav</span></div>
+<div style="display:flex;align-items:baseline;gap:20px"><span style="width:96px;flex:none;font:400 10px var(--mono);color:var(--ink3)">Title 22/28</span><span style="font:500 22px/28px var(--serif)">Home · Shared with Meera</span></div>
+<div style="display:flex;align-items:baseline;gap:20px"><span style="width:96px;flex:none;font:400 10px var(--mono);color:var(--ink3)">Body 16/22</span><span style="font:400 16px/22px var(--sans)">Pay electricity bill before Friday</span></div>
+<div style="display:flex;align-items:baseline;gap:20px"><span style="width:96px;flex:none;font:400 10px var(--mono);color:var(--ink3)">Meta 12 mono</span><span style="font:400 12px var(--mono);color:var(--ink2)">SAT 10 OCT · 18:30 · ↻ WEEKLY</span></div>
+<div style="font:400 11px var(--mono);color:var(--ink3)">Newsreader · Helvetica Neue · IBM Plex Mono</div>
+</div></div>
+
+<div><div style="font:500 11px var(--mono);letter-spacing:.1em;color:var(--ink3)">03 · COMPONENTS</div>
+<div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:28px">
+<div style="display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid var(--rule)">
+<div style="padding:4px 14px;font:400 10px var(--mono);color:var(--ink3);border-bottom:1px solid var(--rule);line-height:24px">TASK ROW · square check</div>
+<div style="display:flex;gap:12px;padding:14px;border-bottom:1px solid var(--rule)"><span style="width:16px;height:16px;flex:none;border:1.5px solid var(--ink);margin-top:2px"></span><div style="flex:1"><div style="font:400 15px/20px var(--sans)">Water the plants</div><div style="font:400 11px var(--mono);color:var(--ink2);margin-top:3px">↻ MON · WED · FRI</div></div><span style="width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:500 9px/22px var(--mono);text-align:center">MK</span></div>
+<div style="display:flex;gap:12px;padding:14px;border-bottom:1px solid var(--rule)"><span style="width:16px;height:16px;flex:none;border:1.5px solid oklch(0.58 0.12 25);margin-top:2px"></span><div style="flex:1"><div style="font:400 15px/20px var(--sans)">Renew car insurance</div><div style="font:400 11px var(--mono);color:oklch(0.52 0.12 25);margin-top:3px">OVERDUE · 2D</div></div></div>
+<div style="display:flex;gap:12px;padding:14px"><span style="width:16px;height:16px;flex:none;background:var(--ink);margin-top:2px;color:#fff;font:600 11px/16px sans-serif;text-align:center">✓</span><div style="flex:1"><div style="font:400 15px/20px var(--sans);color:var(--ink3);text-decoration:line-through">Book dentist</div></div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid var(--rule)">
+<div style="padding:4px 14px;font:400 10px var(--mono);color:var(--ink3);border-bottom:1px solid var(--rule);line-height:24px">SHOPPING · round check, compact</div>
+<div style="display:flex;gap:12px;padding:10px 14px;align-items:center;border-bottom:1px solid var(--rule)"><span style="width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink)"></span><span style="flex:1;font:400 15px var(--sans)">Oat milk</span><span style="font:400 11px var(--mono);color:var(--ink2)">×2</span></div>
+<div style="display:flex;gap:12px;padding:10px 14px;align-items:center;border-bottom:1px solid var(--rule)"><span style="width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink)"></span><span style="flex:1;font:400 15px var(--sans)">Basmati rice</span><span style="font:400 11px var(--mono);color:var(--ink2)">5 KG</span></div>
+<div style="display:flex;gap:12px;padding:10px 14px;align-items:center"><span style="width:16px;height:16px;border-radius:50%;background:var(--ink);color:#fff;font:600 10px/16px sans-serif;text-align:center">✓</span><span style="flex:1;font:400 15px var(--sans);color:var(--ink3);text-decoration:line-through">Eggs</span></div>
+<div style="padding:12px 14px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span style="font:400 11px var(--mono);padding:4px 8px;border:1px solid var(--ink);background:var(--ink);color:#fff">PERSONAL</span><span style="font:400 11px var(--mono);padding:4px 8px;border:1px solid var(--rule);color:var(--ink2)">SHARED</span><span style="font:400 11px var(--mono);padding:4px 8px;border:1px solid var(--rule);color:var(--ink2)">↻ REPEAT</span></div>
+<div style="display:flex;gap:8px"><span style="font:500 13px var(--sans);padding:10px 16px;background:var(--ink);color:#fff">Add task</span><span style="font:500 13px var(--sans);padding:10px 16px;border:1px solid var(--ink)">Cancel</span></div>
+</div></div>
+</div>
+<div style="margin-top:20px;background:#fff;border:1px solid var(--rule);padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;max-width:420px">
+<div style="font:500 18px var(--serif)">Bank & Wi-Fi details</div><span style="font:500 10px var(--mono);padding:3px 6px;border:1px solid var(--ink);align-self:start">LOCKED</span>
+<div style="font:400 13px var(--sans);color:var(--ink3);letter-spacing:.2em">•••• •••• ••••• ••••</div><div></div>
+<div style="font:400 11px var(--mono);color:var(--ink3)">NOTE · EDITED 2H AGO</div>
+</div>
+</div>
+<div style="font:400 12px/1.6 system-ui,sans-serif;color:var(--ink2);border-top:1px solid var(--rule);padding-top:14px">Shape: 0–2px radius. Rows separated by hairlines, not cards. Spacing in 4s, 14–16px row padding (airy). Copy is crisp and lowercase-calm: "3 left today", "Nothing next. Enjoy it."</div>
+</div>
+
+<div style="width:375px;height:780px;background:var(--paper);border:1px solid var(--line);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(17,20,24,.12)">
+<div style="height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 14px var(--sans)"><span>9:41</span><span style="font:400 11px var(--mono)">●●● ▮</span></div>
+<div style="padding:12px 22px 0;flex:1;display:flex;flex-direction:column;overflow:hidden">
+<div style="font:400 11px var(--mono);color:var(--ink2);letter-spacing:.06em">SAT 10 OCT · WEEK 41</div>
+<div style="font:500 34px/38px var(--serif);letter-spacing:-.01em;margin-top:6px">What's next</div>
+<div style="display:flex;gap:0;margin-top:18px;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)">
+<div style="flex:1;padding:10px 0"><div style="font:400 22px var(--mono)">3<span style="color:var(--ink3)">/7</span></div><div style="font:400 10px var(--mono);color:var(--ink2)">TODAY</div></div>
+<div style="flex:1;padding:10px 0 10px 12px;border-left:1px solid var(--rule)"><div style="font:400 22px var(--mono)">18</div><div style="font:400 10px var(--mono);color:var(--ink2)">THIS WEEK</div></div>
+<div style="flex:1;padding:10px 0 10px 12px;border-left:1px solid var(--rule)"><div style="font:400 22px var(--mono)">62</div><div style="font:400 10px var(--mono);color:var(--ink2)">OCTOBER</div></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:22px"><span style="font:500 20px var(--serif)">Today</span><span style="font:400 11px var(--mono);color:var(--ink2)">4 LEFT</span></div>
+<div style="margin-top:6px;border-top:1px solid var(--rule)">
+<div style="display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule)"><span style="width:16px;height:16px;flex:none;border:1.5px solid var(--ink);margin-top:2px"></span><div style="flex:1"><div style="font:400 15px/20px var(--sans)">Pay electricity bill</div><div style="font:400 11px var(--mono);color:var(--ink2);margin-top:3px">↻ MONTHLY · 10TH</div></div></div>
+<div style="display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule)"><span style="width:16px;height:16px;flex:none;border:1.5px solid var(--ink);margin-top:2px"></span><div style="flex:1"><div style="font:400 15px/20px var(--sans)">Water the plants</div><div style="font:400 11px var(--mono);color:oklch(0.5 0.12 250);margin-top:3px">HOME · SHARED</div></div><span style="width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:500 9px/22px var(--mono);text-align:center">MK</span></div>
+<div style="display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule)"><span style="width:16px;height:16px;flex:none;background:var(--ink);margin-top:2px;color:#fff;font:600 11px/16px sans-serif;text-align:center">✓</span><div style="flex:1;font:400 15px/20px var(--sans);color:var(--ink3);text-decoration:line-through">Morning run</div></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:20px"><span style="font:500 20px var(--serif)">Groceries</span><span style="font:400 11px var(--mono);color:var(--ink2)">6 ITEMS</span></div>
+</div>
+<div style="height:72px;border-top:1px solid var(--rule);background:#fff;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;font:500 10px var(--mono);text-align:center;color:var(--ink3);padding-bottom:10px">
+<span style="color:var(--ink)">TODAY</span><span>TASKS</span><span style="justify-self:center;width:40px;height:40px;background:var(--ink);color:#fff;font:300 24px/40px var(--sans)">+</span><span>LISTS</span><span>NOTES</span>
+</div>
+</div>
+</div>
+</section>
+</x-dc>
+</body>
+</html>

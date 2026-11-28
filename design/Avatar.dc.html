@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<span data-av="{{ person }}" style="width:{{ size }}px;height:{{ size }}px;margin-left:{{ ml }}px;border-radius:50%;background:{{ bg }};color:var(--sheet);font:500 {{ fs }}px/1 var(--mono);display:flex;align-items:center;justify-content:center;flex:none">{{ ini }}</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":40,"height":40},"ini":{"editor":"text","default":"AS"},"size":{"editor":"int","default":20},"tone":{"editor":"enum","options":["person","ink","grey"],"default":"person"},"overlap":{"editor":"boolean","default":false}}'>
+// "person" reads the member's colour from tokens.css; "ink" and "grey" are fixed.
+const BG = { person: 'var(--av, var(--ink3))', ink: 'var(--ink)', grey: 'var(--ink3)' };
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, size = +(p.size ?? 20), tone = p.tone || 'person';
+    return { ini: p.ini || '', size, bg: BG[tone], person: tone === 'person' ? p.ini : '',
+      fs: size >= 40 ? 12 : size >= 22 ? 9 : size >= 20 ? 8 : 7, ml: p.overlap ? -Math.round(size / 4) : 0 };
+  }
+}
+</script>
+</body>
+</html>

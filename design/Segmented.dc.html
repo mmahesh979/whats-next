@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segmented</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<div style="display:flex;flex:none;border:1px solid var(--ink);font:500 9px var(--mono);letter-spacing:.06em"><sc-for list="{{ opts }}" as="o" hint-placeholder-count="2"><span onClick="{{ o.onClick }}" style="padding:4px 8px;cursor:pointer;white-space:nowrap;background:{{ o.bg }};color:{{ o.color }}" role="button" tabIndex="0">{{ o.label }}</span></sc-for></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":140,"height":22},"opts":{"editor":null,"tsType":"object[]"}}'>
+// A two- or three-way segmented switch, e.g. TASKS / SHOPPING when creating a list.
+class Component extends DCLogic {
+  renderVals() {
+    return { opts: (this.props.opts || []).map(o => ({ label: o.label, onClick: o.onClick, bg: o.on ? 'var(--ink)' : 'transparent', color: o.on ? 'var(--sheet)' : 'var(--ink)' })) };
+  }
+}
+</script>
+</body>
+</html>

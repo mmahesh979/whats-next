@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropdown</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<label style="flex:none;display:flex;align-items:center;gap:6px;cursor:pointer;padding:4px 0"><span class="lbl">{{ label }}</span><span style="position:relative;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--ink);padding:0 1px 1px"><span style="font:500 10px var(--mono);letter-spacing:.06em;color:var(--ink);white-space:nowrap">{{ current }}</span><select value="{{ value }}" onChange="{{ onChange }}" aria-label="{{ label }}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;border:0;margin:0"><sc-for list="{{ opts }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}">{{ o.label }}</option></sc-for></select><span style="font:400 9px var(--mono);pointer-events:none">▾</span></span></label>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":160,"height":24},"label":{"editor":"text","default":"SHOW"},"value":{"editor":"text","default":"all"},"opts":{"editor":null},"onChange":{"editor":null}}'>
+// Inline "LABEL  value ▾" picker, Ledger style. opts: [{ val, label }]. The native select sits invisibly on top, so the phone's own picker opens but the value text is ours.
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const opts = p.opts || [{ val: 'all', label: 'All' }, { val: 'open', label: 'Open' }], value = p.value ?? opts[0].val;
+    return { label: p.label ?? '', value, opts, current: (opts.find(o => o.val === value) || opts[0]).label, onChange: p.onChange };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<div style="position:relative;overflow:hidden;border-bottom:{{ outerBorder }}">
+<sc-if value="{{ showRow }}" hint-placeholder-val="{{ true }}">
+<div class="cap" style="position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 14px 0;background:{{ swBg }};color:{{ swColor }}"><span>{{ swL }}</span><span>{{ swR }}</span></div>
+<div onPointerDown="{{ onDown }}" onClick="{{ onTap }}" onContextMenu="{{ noMenu }}" style="position:relative;background:{{ bg }};transform:translateX({{ dx }}px);transition:{{ tr }};display:flex;gap:12px;padding:12px 0;height:62px;box-sizing:border-box;overflow:hidden;align-items:flex-start;cursor:pointer;opacity:{{ opacity }};-webkit-touch-callout:none" role="button" tabIndex="0">
+<span onClick="{{ onToggle }}" style="display:flex;flex:none;padding-top:2px" role="button" tabIndex="0"><dc-import name="Checkbox" on="{{ done }}" hint-size="16px,16px"></dc-import></span>
+<div style="flex:1;min-width:0">
+<sc-if value="{{ notEditing }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:8px;align-items:center;min-width:0"><span style="font:400 15px/20px var(--sans);color:{{ titleColor }};text-decoration:{{ deco }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{ title }}</span><sc-if value="{{ open }}" hint-placeholder-val="{{ false }}"><span onClick="{{ startEdit }}" onPointerDown="{{ stop }}" style="flex:none;display:flex;align-items:center;padding:0 2px;height:20px;color:var(--ink3);cursor:text" style-hover="color:var(--ink)" role="button" tabIndex="0"><svg width="13" height="13" viewBox="0 0 13 13" style="overflow:visible"><path d="M8.6 1.6 11.4 4.4 4.3 11.5 1.2 11.8 1.5 8.7Z M7.4 2.8 10.2 5.6" style="fill:none;stroke:currentColor;stroke-width:1;stroke-linejoin:round;stroke-linecap:round"></path></svg></span></sc-if></div></sc-if>
+<sc-if value="{{ editingTitle }}" hint-placeholder-val="{{ false }}"><input ref="{{ inputRef }}" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onDraftKey }}" onBlur="{{ commit }}" onClick="{{ stop }}" onPointerDown="{{ stop }}" class="field" style="width:100%;box-sizing:border-box;font:400 15px/20px var(--sans);padding:0 0 1px"></input></sc-if>
+<div style="font:400 11px/14px var(--mono);margin-top:3px;display:flex;gap:6px;white-space:nowrap;overflow:hidden;height:14px"><span style="color:{{ metaColor }};overflow:hidden;text-overflow:ellipsis">{{ meta }}</span><span style="color:{{ tagColor }}">{{ tag }}</span><sc-if value="{{ hasCircle }}" hint-placeholder-val="{{ false }}"><span class="cchip">{{ circleTag }}</span></sc-if></div>
+</div>
+<sc-if value="{{ hasWith }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:5px;flex:none;padding-top:1px"><div style="display:flex;padding-left:9px"><sc-for list="{{ withList }}" as="p" hint-placeholder-count="1"><dc-import name="Avatar" ini="{{ p }}" size="18" overlap="{{ true }}" hint-size="18px,18px"></dc-import></sc-for></div></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+<div onPointerDown="{{ stop }}" onClick="{{ stop }}" style="position:relative;background:{{ bg }};padding:{{ panelPad }};display:flex;flex-direction:column;gap:14px;cursor:default" role="button" tabIndex="0">
+<div style="display:flex;gap:18px;border-bottom:1px solid var(--rule)">
+<sc-for list="{{ modeTabs }}" as="m" hint-placeholder-count="2"><span onClick="{{ m.onClick }}" class="opt {{ m.on }}" style="font-size:10px;letter-spacing:.06em;padding:6px 0 7px;margin-bottom:-1px;border-bottom-width:1.5px" role="button" tabIndex="0">{{ m.label }}</span></sc-for>
+</div>
+
+<sc-if value="{{ modeRepeat }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ forcedRepeat }}" hint-placeholder-val="{{ false }}"><div class="meta" style="line-height:1.5">EVERY TASK IN THIS LIST REPEATS DAILY.</div></sc-if>
+<sc-if value="{{ canRepeat }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:16px"><sc-for list="{{ repTabs }}" as="o" hint-placeholder-count="4"><span onClick="{{ o.onClick }}" class="opt {{ o.on }}" role="button" tabIndex="0">{{ o.label }}</span></sc-for></div>
+<sc-if value="{{ repDaily }}" hint-placeholder-val="{{ false }}"><div class="row"><span class="lbl">EVERY DAY AT</span><input type="time" value="{{ timeVal }}" onChange="{{ onTime }}" class="field" style="font:500 15px var(--mono);padding:2px 0"></input></div></sc-if>
+<sc-if value="{{ repWeekly }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:7px"><sc-for list="{{ weekCircles }}" as="w" hint-placeholder-count="7"><span onClick="{{ w.onClick }}" style="width:32px;height:32px;border-radius:50%;box-sizing:border-box;border:1px solid {{ w.border }};background:{{ w.bg }};color:{{ w.color }};font:500 11px/30px var(--mono);text-align:center;cursor:{{ w.cursor }}" role="button" tabIndex="0">{{ w.label }}</span></sc-for></div></sc-if>
+<sc-if value="{{ repMonthly }}" hint-placeholder-val="{{ false }}">
+<div class="lbl">EVERY MONTH ON · {{ monthSummary }}</div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-width:290px"><sc-for list="{{ monthDays }}" as="md" hint-placeholder-count="31"><span onClick="{{ md.onClick }}" style="height:32px;font:400 12px/32px var(--mono);text-align:center;cursor:pointer;background:{{ md.bg }};color:{{ md.color }}" role="button" tabIndex="0">{{ md.n }}</span></sc-for></div>
+</sc-if>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ modeDeadline }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:16px"><sc-for list="{{ dlTabs }}" as="o" hint-placeholder-count="4"><span onClick="{{ o.onClick }}" class="opt {{ o.on }}" role="button" tabIndex="0">{{ o.label }}</span></sc-for></div>
+<sc-if value="{{ dlDay }}" hint-placeholder-val="{{ false }}"><div class="row"><span class="lbl">DUE TODAY BY</span><input type="time" value="{{ timeVal }}" onChange="{{ onTime }}" class="field" style="font:500 15px var(--mono);padding:2px 0"></input></div></sc-if>
+<sc-if value="{{ dlWeek }}" hint-placeholder-val="{{ false }}">
+<div class="lbl">{{ dlWeekHint }}</div>
+<div style="display:flex;gap:7px"><sc-for list="{{ dlCircles }}" as="w" hint-placeholder-count="7"><span onClick="{{ w.onClick }}" style="width:32px;height:32px;border-radius:50%;box-sizing:border-box;border:1px solid {{ w.border }};background:{{ w.bg }};color:{{ w.color }};font:500 11px/30px var(--mono);text-align:center;cursor:{{ w.cursor }}" role="button" tabIndex="0">{{ w.label }}</span></sc-for></div>
+</sc-if>
+<sc-if value="{{ dlMonth }}" hint-placeholder-val="{{ false }}">
+<div class="lbl">{{ dlMonthHint }}</div>
+<div onPointerDown="{{ calDown }}" onPointerUp="{{ calUp }}" style="max-width:290px;touch-action:pan-y">
+<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:6px"><span onClick="{{ calPrev }}" style="font:400 14px var(--mono);padding:2px 8px;cursor:pointer;color:var(--ink2)" role="button" tabIndex="0" aria-label="Previous month">‹</span><span style="font:500 15px var(--serif)">{{ calTitle }}</span><span onClick="{{ calNext }}" style="font:400 14px var(--mono);padding:2px 8px;cursor:pointer;color:var(--ink2)" role="button" tabIndex="0" aria-label="Next month">›</span></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);font:400 9px var(--mono);color:var(--ink3);text-align:center;padding-bottom:4px;border-bottom:1px solid var(--rule)"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:4px"><sc-for list="{{ calCells }}" as="cc" hint-placeholder-count="35"><span onClick="{{ cc.onClick }}" style="height:32px;font:400 12px/32px var(--mono);text-align:center;cursor:{{ cc.cursor }};background:{{ cc.bg }};color:{{ cc.color }};text-decoration:{{ cc.deco }}" role="button" tabIndex="0">{{ cc.n }}</span></sc-for></div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ showFoot }}" hint-placeholder-val="{{ true }}"><div style="margin-top:8px;padding-top:14px;border-top:1px solid var(--rule);display:flex;align-items:center;gap:16px">
+<sc-if value="{{ hasFor }}" hint-placeholder-val="{{ true }}"><dc-import name="ForPicker" f="{{ forPick }}" hint-size="220px,28px"></dc-import></sc-if>
+<span onClick="{{ onDelete }}" style="margin-left:auto;font:500 10px var(--mono);color:var(--red);cursor:pointer;padding:4px 0" role="button" tabIndex="0">DELETE</span>
+</div></sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":375,"height":420},"c":{"editor":null,"tsType":"object"}}'>
+// One task row: swipe right to schedule, left to clear, tap to open the Repeat / Deadline / For panel.
+// With c.panelOnly it renders just the panel (used by the add sheet).
+const T = { ink: 'var(--ink)', ink3: 'var(--ink3)', mute: 'var(--mute)', rule: 'var(--rule)', sheet: 'var(--sheet)', chip: 'var(--chip)', paper: 'var(--paper)' };
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WEEK = ['M','T','W','T','F','S','S'];
+const ord = n => n + (n % 10 === 1 && n !== 11 ? 'ST' : n % 10 === 2 && n !== 12 ? 'ND' : n % 10 === 3 && n !== 13 ? 'RD' : 'TH');
+const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const opt = (label, on, onClick) => ({ label, onClick, on: on ? 'on' : '' });
+// A selectable circle or cell: black when chosen, faded when in the past.
+const pick = (on, past) => ({ bg: on ? T.ink : 'transparent', color: on ? T.sheet : past ? T.mute : T.ink, border: on ? T.ink : past ? T.rule : T.ink3, cursor: past ? 'default' : 'pointer' });
+
+class Component extends DCLogic {
+  state = { mode: null, editing: false, draft: '', calOff: null };
+  inputRef = React.createRef();
+  componentDidUpdate(pp, ps) {
+    const el = this.inputRef.current, s = this.state;
+    if (s.editing && !ps.editing && el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    const closed = pp.c && pp.c.open && this.props.c && !this.props.c.open;
+    if (closed && (s.mode || s.editing || s.calOff != null)) this.setState({ mode: null, editing: false, calOff: null });
+  }
+  commit() {
+    const c = this.props.c, v = this.state.draft.trim();
+    if (v && v !== c.title) c.onRename(v);
+    this.setState({ editing: false });
+  }
+  renderVals() {
+    const c = this.props.c || {}, s = this.state;
+    const tk = c.todayKey || '2026-10-26', today = new Date(tk + 'T00:00');
+    const rule = c.rule || 'once', days = c.days || [], doms = c.doms || [];
+    const mode = s.mode || (rule !== 'once' ? 'repeat' : 'deadline');
+    const setRule = p => c.onSetRule && c.onSetRule(p);
+    const setDl = p => c.onSetDeadline && c.onSetDeadline(p);
+
+    // month calendar for "pick a date"
+    const due = c.date ? new Date(c.date + 'T00:00') : null;
+    const dOff = due ? (due.getFullYear() - today.getFullYear()) * 12 + due.getMonth() - today.getMonth() : 0;
+    const off = s.calOff != null ? s.calOff : dOff;
+    const base = new Date(today.getFullYear(), today.getMonth() + off, 1);
+    const lead = (base.getDay() + 6) % 7, last = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+    const calCells = Array.from({ length: Math.ceil((lead + last) / 7) * 7 }, (_, i) => {
+      const x = new Date(base.getFullYear(), base.getMonth(), 1 - lead + i);
+      const k = key(x), inM = x.getMonth() === base.getMonth(), past = k < tk, sel = k === c.date, st = pick(sel, past);
+      return { n: inM ? x.getDate() : '', bg: st.bg, color: st.color, deco: k === tk && !sel ? 'underline' : 'none', cursor: inM && !past ? 'pointer' : 'default',
+        onClick: () => { if (inM && !past) setDl({ date: k }); } };
+    });
+    const shift = dir => this.setState({ calOff: Math.max(0, off + dir) });
+
+    // this week's days for "pick a day"
+    const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+    const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    const dl = c.date ? (c.date === tk ? 'day' : c.date <= key(sun) ? 'week' : 'month') : (c.schedLvl || 'none');
+
+    return {
+      ...c,
+      done: !!c.done, bg: c.bg || T.paper,
+      showRow: !c.panelOnly, outerBorder: c.panelOnly ? '0' : '1px solid ' + T.rule,
+      panelPad: c.panelOnly ? '0' : '0 0 14px 28px', showFoot: !c.panelOnly, hasFor: !!c.forPick, hasCircle: !!c.circleTag,
+      stop: e => e.stopPropagation(),
+      noMenu: e => e.preventDefault(),
+      notEditing: !s.editing, editingTitle: s.editing, draft: s.draft, inputRef: this.inputRef,
+      startEdit: e => { e.stopPropagation(); this.setState({ editing: true, draft: c.title }); },
+      onDraft: e => this.setState({ draft: e.target.value }),
+      onDraftKey: e => { if (e.key === 'Enter') this.commit(); if (e.key === 'Escape') this.setState({ editing: false }); },
+      commit: () => this.commit(),
+      modeTabs: [opt('↻ REPEAT', mode === 'repeat', () => this.setState({ mode: 'repeat' })), opt('◷ DEADLINE', mode === 'deadline', () => this.setState({ mode: 'deadline' }))],
+      modeRepeat: mode === 'repeat', modeDeadline: mode === 'deadline',
+      forcedRepeat: !!c.forcedRepeat, canRepeat: !c.forcedRepeat,
+      repTabs: [
+        opt('NONE', rule === 'once', () => setRule({ rule: 'once' })),
+        opt('DAILY', rule === 'daily', () => setRule({ rule: 'daily' })),
+        opt('WEEKLY', rule === 'weekly', () => setRule({ rule: 'weekly', days: days.length ? days : [today.getDay()] })),
+        opt('MONTHLY', rule === 'monthly', () => setRule({ rule: 'monthly', doms: doms.length ? doms : [today.getDate()] }))
+      ],
+      repDaily: rule === 'daily', repWeekly: rule === 'weekly', repMonthly: rule === 'monthly',
+      timeVal: c.time || '', onTime: e => setRule({ time: e.target.value }),
+      weekCircles: WEEK.map((label, j) => {
+        const i = (j + 1) % 7, on = days.includes(i);
+        return { label, ...pick(on, false),
+          onClick: () => { const nx = on ? days.filter(x => x !== i) : [...days, i].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)); if (nx.length) setRule({ rule: 'weekly', days: nx }); } };
+      }),
+      monthDays: Array.from({ length: 31 }, (_, i) => {
+        const d = i + 1, on = doms.includes(d);
+        return { n: d, bg: on ? T.ink : T.chip, color: on ? T.sheet : T.ink,
+          onClick: () => { const nx = on ? doms.filter(x => x !== d) : [...doms, d].sort((a, b) => a - b); if (nx.length) setRule({ rule: 'monthly', doms: nx }); } };
+      }),
+      monthSummary: doms.length ? doms.map(ord).join(', ') : '—',
+      calTitle: MONTHS[base.getMonth()] + ' ' + base.getFullYear(), calCells,
+      calPrev: () => shift(-1), calNext: () => shift(1),
+      calDown: e => { e.stopPropagation(); this.cx = e.clientX; },
+      calUp: e => { if (this.cx == null) return; const dx = e.clientX - this.cx; this.cx = null; if (dx < -40) shift(1); else if (dx > 40) shift(-1); },
+      dlTabs: [
+        opt('NONE', dl === 'none', () => setDl({ clear: true })),
+        opt('TODAY', dl === 'day', () => setDl({ lvl: 'day' })),
+        opt('WEEK', dl === 'week', () => setDl({ lvl: 'week' })),
+        opt('MONTH', dl === 'month', () => setDl({ lvl: 'month' }))
+      ],
+      dlDay: dl === 'day', dlWeek: dl === 'week', dlMonth: dl === 'month',
+      dlWeekHint: c.date ? 'DUE ON THE MARKED DAY' : 'ANY DAY THIS WEEK · OR PICK ONE',
+      dlMonthHint: c.date ? 'DUE ON THE MARKED DATE · SWIPE FOR NEXT MONTH' : 'ANY TIME THIS MONTH · OR PICK A DATE',
+      dlCircles: WEEK.map((label, i) => {
+        const x = new Date(mon); x.setDate(mon.getDate() + i);
+        const k = key(x), past = k < tk, on = k === c.date;
+        return { label, ...pick(on, past), onClick: () => { if (!past) setDl(on ? { lvl: 'week' } : { date: k }); } };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

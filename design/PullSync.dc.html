@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull to sync</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<div style="height:{{ h }}px;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:{{ tr }}">
+<sc-if value="{{ idle }}" hint-placeholder-val="{{ true }}"><div style="opacity:{{ op }};transform:scale({{ sc }})"><dc-import name="Mark" size="26" hint-size="26px,26px"></dc-import></div></sc-if>
+<sc-if value="{{ syncing }}" hint-placeholder-val="{{ false }}"><dc-import name="Mark" size="26" animated="{{ true }}" hint-size="26px,26px"></dc-import></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":375,"height":60},"pull":{"editor":null,"tsType":"object"}}'>
+// Pull-to-sync header: the mark grows with the pull, then swaps squares while syncing.
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props.pull || { y: 52, syncing: false, dragging: false };
+    const k = Math.min(1, p.y / 56);
+    return { h: p.y, idle: !p.syncing, syncing: !!p.syncing, op: k, sc: 0.6 + 0.4 * k, tr: p.dragging ? 'none' : 'height .2s' };
+  }
+}
+</script>
+</body>
+</html>

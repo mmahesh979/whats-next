@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<svg width="16" height="16" style="display:block;overflow:visible;flex:none"><path d="M2 2H14V14H2Z" style="fill:{{ fill }};stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round"></path><path d="M4.8 8.2 7 10.3 11.2 5.9" style="fill:none;stroke:{{ tick }};stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"></path></svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":16,"height":16},"on":{"editor":"boolean","default":false}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const on = !!this.props.on;
+    return { fill: on ? 'var(--tick)' : 'none', tick: on ? 'var(--sheet)' : 'transparent' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toast action</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<span onClick="{{ act }}" class="cap" style="flex:none;display:flex;align-items:center;gap:5px;color:var(--sheet);cursor:pointer;white-space:nowrap" role="button" tabIndex="0"><span style="line-height:1;text-decoration:underline;text-underline-offset:3px">{{ label }}</span><svg width="13" height="13" viewBox="0 0 24 24" style="display:block;flex:none;transform:{{ flip }}"><path d="M5.2 7.9A8 8 0 1 1 5.87 17.14M5.2 3.4V7.9H9.7" style="fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"></path></svg></span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":90,"height":20},"label":{"editor":"text","default":"UNDO"},"mirror":{"editor":"boolean","default":false},"act":{"editor":null}}'>
+// Undo turns anticlockwise; mirror it for Retry.
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    return { label: p.label || 'UNDO', flip: p.mirror ? 'scaleX(-1)' : 'none', act: p.act };
+  }
+}
+</script>
+</body>
+</html>

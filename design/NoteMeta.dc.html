@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note meta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<div style="display:flex;gap:6px;align-items:center;min-height:20px"><span class="lbl" style="letter-spacing:0">{{ edited }}</span><sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}"><span style="font:500 9px var(--mono);padding:2px 5px;border:1px solid var(--ink)">LOCKED</span></sc-if><span style="flex:1"></span><sc-if value="{{ hasCircle }}" hint-placeholder-val="{{ false }}"><span class="cchip">{{ circle }}</span></sc-if><div style="display:flex;padding-left:5px"><sc-for list="{{ others }}" as="p" hint-placeholder-count="0"><dc-import name="Avatar" ini="{{ p }}" size="20" overlap="{{ true }}" hint-size="20px,20px"></dc-import></sc-for></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":330,"height":20},"edited":{"editor":"text","default":"EDITED 2H AGO"},"locked":{"editor":"boolean","default":false},"others":{"editor":null,"tsType":"string[]"},"circle":{"editor":"text","default":""}}'>
+// Edited time, lock tag, and the circle that can see the note.
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    return { edited: p.edited || '', locked: !!p.locked, others: p.others || [], circle: p.circle || '', hasCircle: !!p.circle };
+  }
+}
+</script>
+</body>
+</html>

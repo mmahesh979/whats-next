@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown runs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<span><sc-for list="{{ segs }}" as="sg" hint-placeholder-count="1"><span style="font-weight:{{ sg.fw }};font-style:{{ sg.fs }};text-decoration:{{ sg.deco }};font-family:{{ sg.ff }};font-size:{{ sg.fz }};background:{{ sg.bg }};padding:{{ sg.pad }};color:{{ sg.color }}">{{ sg.text }}</span></sc-for></span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":330,"height":24},"segs":{"editor":null,"tsType":"object[]"}}'>
+// Inline markdown runs (bold, italic, strike, code, link) inside a note block.
+class Component extends DCLogic {
+  renderVals() { return { segs: this.props.segs || [] }; }
+}
+</script>
+</body>
+</html>

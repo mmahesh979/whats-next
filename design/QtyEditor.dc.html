@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantity editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="row" style="gap:14px"><span class="lbl" style="width:{{ lw }}px">{{ label }}</span><span onClick="{{ onDown }}" class="round" role="button" tabIndex="0" aria-label="Decrease">−</span><sc-if value="{{ editable }}" hint-placeholder-val="{{ true }}"><input type="text" inputMode="numeric" value="{{ n }}" onChange="{{ onN }}" class="field qty"></input></sc-if><sc-if value="{{ fixed }}" hint-placeholder-val="{{ false }}"><span style="font:500 18px var(--mono);min-width:24px;text-align:center">{{ n }}</span></sc-if><span onClick="{{ onUp }}" class="round" role="button" tabIndex="0" aria-label="Increase">+</span><sc-if value="{{ hasRemove }}" hint-placeholder-val="{{ false }}"><span onClick="{{ onRemove }}" style="margin-left:auto;font:500 10px var(--mono);color:var(--red);cursor:pointer" role="button" tabIndex="0">REMOVE</span><span onClick="{{ onDone }}" class="tag" role="button" tabIndex="0">DONE</span></sc-if></div>
+<div class="row" style="gap:14px;flex-wrap:wrap"><span class="lbl" style="width:{{ lw }}px">UNIT</span><sc-for list="{{ units }}" as="u" hint-placeholder-count="6"><span onClick="{{ u.onClick }}" class="opt {{ u.on }}" role="button" tabIndex="0">{{ u.label }}</span></sc-for><sc-if value="{{ hasAdd }}" hint-placeholder-val="{{ false }}"><span onClick="{{ onAdd }}" class="tag" style="margin-left:auto" role="button" tabIndex="0">ADD</span></sc-if></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":330,"height":80},"q":{"editor":null,"tsType":"object"}}'>
+// Quantity and unit for a shopping item. Optional Remove/Done (editing a row) or Add (new item).
+class Component extends DCLogic {
+  renderVals() {
+    const q = this.props.q || { n: 1, units: [] };
+    return { ...q, label: q.label || 'QTY', lw: q.label ? 64 : 40, editable: !!q.onN, fixed: !q.onN,
+      hasRemove: !!q.onRemove, hasAdd: !!q.onAdd, units: q.units || [] };
+  }
+}
+</script>
+</body>
+</html>

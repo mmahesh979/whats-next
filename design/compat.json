@@ -1,0 +1,117 @@
+{
+  "v": 1,
+  "mode": "omelette",
+  "root": "project/",
+  "title": "What's Next App Design",
+  "entry": "Whats Next App v2.dc.html",
+  "pages": [
+    {
+      "path": "Whats Next App v2.dc.html",
+      "title": "Whats Next App v2",
+      "kind": "page"
+    },
+    {
+      "path": "TaskCard.dc.html",
+      "title": "TaskCard",
+      "kind": "component"
+    },
+    {
+      "path": "Design Language.dc.html",
+      "title": "Design Language",
+      "kind": "page",
+      "name": "Design"
+    },
+    {
+      "path": "Mark.dc.html",
+      "title": "Mark",
+      "kind": "component"
+    },
+    {
+      "path": "StatusBar.dc.html",
+      "title": "StatusBar",
+      "kind": "component"
+    },
+    {
+      "path": "Avatar.dc.html",
+      "title": "Avatar",
+      "kind": "component"
+    },
+    {
+      "path": "Checkbox.dc.html",
+      "title": "Checkbox",
+      "kind": "component"
+    },
+    {
+      "path": "ToastAction.dc.html",
+      "title": "ToastAction",
+      "kind": "component"
+    },
+    {
+      "path": "PullSync.dc.html",
+      "title": "PullSync",
+      "kind": "component"
+    },
+    {
+      "path": "NoteRow.dc.html",
+      "title": "NoteRow",
+      "kind": "component"
+    },
+    {
+      "path": "NoteMeta.dc.html",
+      "title": "NoteMeta",
+      "kind": "component"
+    },
+    {
+      "path": "Segs.dc.html",
+      "title": "Segs",
+      "kind": "component"
+    },
+    {
+      "path": "QtyEditor.dc.html",
+      "title": "QtyEditor",
+      "kind": "component"
+    }
+,
+    {
+      "path": "ForPicker.dc.html",
+      "title": "ForPicker",
+      "kind": "component"
+    },
+    {
+      "path": "Segmented.dc.html",
+      "title": "Segmented",
+      "kind": "component"
+    },
+    {
+      "path": "Switch.dc.html",
+      "title": "Switch",
+      "kind": "component"
+    },
+    {
+      "path": "Dropdown.dc.html",
+      "title": "Dropdown",
+      "kind": "component"
+    }
+  ],
+  "migratorVersion": "artifact-migrator (claude-design-backend ed667f7ac9c1)",
+  "createdAt": "2026-11-06T09:25:06.870Z",
+  "source": {
+    "v": 1,
+    "app": "claude-design",
+    "url": "https://claude.ai/design/p/9ea3d8fc-eecf-4c44-bec5-c6de29990c3b",
+    "projectId": "9ea3d8fc-eecf-4c44-bec5-c6de29990c3b",
+    "exportedAt": "2026-11-06T09:25:06.870Z"
+  },
+  "report": {
+    "itemsVersion": 2,
+    "pages": {
+      "total": 3,
+      "ok": 3,
+      "partial": 0,
+      "notMigrated": 0
+    },
+    "items": [],
+    "truncated": 0,
+    "truncatedLeftOut": 0
+  }
+}

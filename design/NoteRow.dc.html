@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note row</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><link href="./tokens.css" rel="stylesheet"></helmet>
+<div onPointerDown="{{ onDown }}" onClick="{{ onClick }}" onContextMenu="{{ noMenu }}" class="ruled" style="padding:14px 0;cursor:pointer;display:flex;flex-direction:column;gap:4px;opacity:{{ opacity }};-webkit-touch-callout:none" role="button" tabIndex="0">
+<div style="position:relative;display:flex;align-items:center;min-width:0"><sc-if value="{{ pinned }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:-17px;top:50%;margin-top:-6px;width:11px;height:12px;font:700 12px/12px var(--sans);text-align:center;color:{{ pinColor }}">✕</span></sc-if><span style="font:500 18px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{ title }}</span></div>
+<div style="font:400 13px/18px var(--sans);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:{{ ls }};min-height:18px">{{ excerpt }}</div>
+<div style="margin-top:2px"><dc-import name="NoteMeta" edited="{{ edited }}" locked="{{ locked }}" others="{{ others }}" circle="{{ circle }}" hint-size="100%,20px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":330,"height":90},"n":{"editor":null,"tsType":"object"}}'>
+// A note in the Notes list. Hold and drag to pin or unpin.
+class Component extends DCLogic {
+  renderVals() {
+    const n = this.props.n || { title: 'Untitled note', excerpt: '', edited: '', others: [] };
+    return { ...n, ls: n.locked ? '.15em' : 'normal', opacity: n.opacity ?? 1, noMenu: e => e.preventDefault() };
+  }
+}
+</script>
+</body>
+</html>
