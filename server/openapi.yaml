@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: What's Next API
+  version: 0.1.0
+paths:
+  /api/health:
+    get:
+      operationId: api_health_retrieve
+      description: 'Liveness check: the server is up and can reach the database.'
+      tags:
+      - api
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+components:
+  schemas:
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+        db:
+          type: boolean
+      required:
+      - db
+      - status

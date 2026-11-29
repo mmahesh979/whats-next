@@ -1,0 +1,16 @@
+[Unit]
+Description=What's Next API (gunicorn)
+
+[Service]
+# --header-map drop: headers with underscores are dropped, so Tailscale_User_Login can't spoof the
+# tailnet identity header that core.middleware relies on. Keep it explicit.
+WorkingDirectory=%h/.local/share/whats-next/live/server
+Environment=WHATSNEXT_ENV_FILE=%h/.config/whats-next/server.env
+ExecStart=%h/.local/share/whats-next/live/server/.venv/bin/gunicorn whatsnext.wsgi:application --bind 127.0.0.1:8000 --header-map drop --workers 3 --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
