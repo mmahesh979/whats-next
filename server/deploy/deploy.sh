@@ -28,7 +28,8 @@ command -v pg_dump >/dev/null || die "pg_dump not found"
 
 # Split DATABASE_URL into libpq variables so the password never appears in argv (ps).
 db_url=$(grep -m1 '^DATABASE_URL=' "$env_file" | cut -d= -f2-) || die "DATABASE_URL not set in $env_file"
-db_url=${db_url%\"}; db_url=${db_url#\"}
+for q in '"' "'"; do [[ $db_url == "$q"*"$q" ]] && db_url=${db_url:1:-1}; done
+[[ $db_url != *\?* ]] || die "DATABASE_URL query parameters aren't supported by the backup step"
 mapfile -t db < <(python3 -I -c '
 import sys, urllib.parse as u
 p = u.urlsplit(sys.stdin.read().strip())
@@ -37,8 +38,12 @@ for v in (p.hostname or "", p.port or 5432, u.unquote(p.username or ""), u.unquo
 ' <<<"$db_url")
 [[ ${#db[@]} -eq 5 && -n "${db[4]}" ]] || die "could not parse DATABASE_URL"
 
-echo "==> Backing up the database"
 mkdir -p "$backups"
+exec 9>"$backups/.deploy.lock"
+flock -n 9 || die "another deploy is running"
+
+echo "==> Backing up the database"
+rm -f "$backups"/*.dump.tmp
 dump="$backups/whats_next-$(date +%Y%m%d-%H%M%S).dump"
 PGHOST="${db[0]}" PGPORT="${db[1]}" PGUSER="${db[2]}" PGPASSWORD="${db[3]}" PGDATABASE="${db[4]}" \
   pg_dump --format=custom --file="$dump.tmp"
@@ -75,9 +80,12 @@ rollback() {
     echo "    First deploy, nothing to roll back to. Logs: journalctl --user -u $unit -n 50" >&2
     exit 1
   fi
-  git -C "$live" checkout --quiet --detach "$prev"
-  (cd "$live/server" && "$uv" sync --quiet --locked --no-dev)
-  restart
+  rollback_failed() { echo "ROLLBACK FAILED at: $1. Service state unknown; check journalctl --user -u $unit" >&2; exit 2; }
+  git -C "$live" checkout --quiet --detach "$prev" || rollback_failed "git checkout $prev"
+  cd "$live/server"
+  "$uv" sync --quiet --locked --no-dev || rollback_failed "uv sync"
+  .venv/bin/python manage.py collectstatic --noinput --verbosity 0 || rollback_failed "collectstatic"
+  restart || rollback_failed "restart"
   echo "    Back on $(git -C "$live" log -1 --format='%h %s'). Logs: journalctl --user -u $unit -n 50" >&2
   exit 1
 }

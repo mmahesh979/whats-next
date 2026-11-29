@@ -33,6 +33,12 @@ class FunnelApiOnlyTests(TestCase):
         response = self.client.get("/static/admin/css/base.css", headers={"X-Forwarded-Proto": "https"})
         self.assertEqual(response.status_code, 404)
 
+    def test_any_proxy_header_marks_request_public(self):
+        for header in ("X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto"):
+            with self.subTest(header=header):
+                response = self.client.get("/admin/login/", headers={header: "x"})
+                self.assertEqual(response.status_code, 404)
+
     def test_tailnet_request_can_reach_admin(self):
         response = self.client.get(
             "/admin/login/",
