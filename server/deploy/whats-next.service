@@ -1,0 +1,13 @@
+[Unit]
+Description=What's Next API (gunicorn)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/.local/share/whats-next/live/server
+Environment=WHATSNEXT_ENV_FILE=%h/.config/whats-next/server.env
+ExecStart=%h/.local/share/whats-next/live/server/.venv/bin/gunicorn whatsnext.wsgi:application --bind 127.0.0.1:8000 --workers 3 --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
