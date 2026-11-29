@@ -22,7 +22,10 @@ def _load_env_file() -> None:
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip())
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        os.environ.setdefault(key.strip(), value)
 
 
 _load_env_file()
@@ -37,7 +40,9 @@ def _env(key: str, default: str | None = None) -> str:
 
 SECRET_KEY = _env("DJANGO_SECRET_KEY")
 DEBUG = _env("DJANGO_DEBUG", "0") == "1"
-ALLOWED_HOSTS = [h.strip() for h in _env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+PUBLIC_HOSTS = [h.strip() for h in _env("DJANGO_ALLOWED_HOSTS", "").split(",") if h.strip()]
+# Local names are always allowed: the deploy health check and manage.py commands use them.
+ALLOWED_HOSTS = list(dict.fromkeys([*PUBLIC_HOSTS, "localhost", "127.0.0.1"]))
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -53,6 +58,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.middleware.FunnelApiOnlyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -107,6 +113,8 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+# Tests swap in plain static storage (no collectstatic needed).
+TEST_RUNNER = "core.test_runner.TestRunner"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -121,9 +129,11 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
 }
 
-# HTTPS is terminated by Tailscale (Funnel for /api, serve for /admin); gunicorn only listens on 127.0.0.1.
+# HTTPS is terminated by Tailscale: Funnel on 443 (public, /api only) and serve on 8443 (tailnet, whole site).
+# gunicorn only listens on 127.0.0.1, so only Tailscale can set X-Forwarded-Proto.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
-CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h.endswith(".ts.net")]
+CSRF_TRUSTED_ORIGINS = [f"https://{h}{port}" for h in PUBLIC_HOSTS for port in ("", ":8443")]
 # Redirects and HSTS belong to the TLS terminator, not the app.
 SILENCED_SYSTEM_CHECKS = ["security.W004", "security.W008"]
