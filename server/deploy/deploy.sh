@@ -18,12 +18,12 @@ backups="$HOME/backups/whats-next"
 keep_backups=30
 unit="whats-next.service"
 port=8000  # keep in sync with --bind in whats-next.service
-uv="$HOME/.local/bin/uv"
+uv=$(command -v uv || echo "$HOME/.local/bin/uv")  # on PATH (e.g. /usr/local/bin), else the per-user install
 
 die() { echo "Error: $*" >&2; exit 1; }
 
 [[ -r "$env_file" ]] || die "missing $env_file"
-[[ -x "$uv" ]] || die "uv not found at $uv"
+[[ -x "$uv" ]] || die "uv not found on PATH or at $HOME/.local/bin/uv"
 command -v pg_dump >/dev/null || die "pg_dump not found"
 
 # Split DATABASE_URL into libpq variables so the password never appears in argv (ps).
