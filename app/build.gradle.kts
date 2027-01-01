@@ -37,6 +37,8 @@ android {
     lint {
         warningsAsErrors = true
         abortOnError = true
+        // "A newer version is available" warnings would fail untouched branches; upgrades are done on purpose.
+        disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable", "OldTargetApi")
     }
 }
 
