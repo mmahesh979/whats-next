@@ -18,6 +18,11 @@ It works offline and syncs when it can.
 | `shared/` | Kotlin: scheduling and repeat rules |
 | `server/` | Django, Django REST Framework, PostgreSQL |
 
+## Building
+
+- **App:** JDK 21 and the Android SDK (platform 37.2), with `sdk.dir` in `local.properties`. Run `./gradlew assembleDebug lint test`.
+- **Server:** Python 3.14 and [uv](https://docs.astral.sh/uv/). In `server/`, run `uv run python manage.py test`. It needs PostgreSQL, and settings come from an env file (see `server/whatsnext/settings.py`).
+
 ## Status
 
 Early development. Not yet ready for general use.
