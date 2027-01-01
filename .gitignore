@@ -5,6 +5,7 @@
 
 # Build output
 .gradle/
+.kotlin/
 build/
 *.apk
 *.aab
